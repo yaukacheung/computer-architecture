@@ -21,14 +21,12 @@ class Instr:
 def mic1_isub_steps() -> list[str]:
     """TODO: Return your Mic-1 register-transfer steps for stack-based ISUB.
 
-    Reference example (IADD, 3 cycles):
-      Cycle 1: MAR = SP = SP - 1; rd
-      Cycle 2: H = TOS
-      Cycle 3: MDR = TOS = MDR + H; wr; goto Main1
-
-    Guide for ISUB:
-      - Pop second operand (MDR) and subtract top-of-stack (TOS): result = MDR - TOS.
-      - Watch operand order! Check Mic-1 ALU inputs (H vs. MDR/TOS).
+    Hint:
+      - Start from the 3-cycle stack-based addition pattern: decrement the stack
+        pointer to read the second operand, latch the top of stack into the holding
+        register, then perform the ALU operation and write the result back.
+      - Pay close attention to operand order so subtraction yields second minus top,
+        and confirm which Mic-1 ALU inputs can perform that direction directly.
     """
     raise NotImplementedError("Complete mic1_isub_steps()")
 
@@ -36,16 +34,15 @@ def mic1_isub_steps() -> list[str]:
 def analyze_hazards(program: list[Instr], forwarding: bool) -> dict[str, int]:
     """TODO: Detect RAW, WAR, WAW, and load-use stalls on a 5-stage pipeline.
 
-    Guide:
-      - RAW: earlier instruction writes `rd` that a later instruction reads in `rs`.
-      - WAR: earlier instruction reads a register that a later instruction writes.
-      - WAW: two instructions write the same `rd`.
-      - Stalls (simplified model):
-          * Without forwarding: add 2 stall cycles per adjacent RAW hazard.
-          * With forwarding: add 1 stall cycle only when `prev.is_load` (load-use).
+    Hint:
+      - RAW occurs when a later instruction reads a register written by an earlier one.
+      - WAR occurs when a later instruction writes a register read by an earlier one.
+      - WAW occurs when two instructions write the same destination register.
+      - Without forwarding, count the full data-hazard stall penalty between producer
+        and consumer; with forwarding, stall only for an immediate load-use dependency.
     """
     counts = {"RAW": 0, "WAR": 0, "WAW": 0, "stalls": 0}
-    # TODO: Implement hazard checks across `program`.
+    # TODO: Populate the hazard and stall counts across `program`.
     return counts
 
 
@@ -54,11 +51,12 @@ def simulate_branch_predictors(outcomes: list[bool]) -> tuple[int, int]:
 
     Returns (hits_1bit, hits_2bit).
 
-    Guide:
-      - 1-bit predictor: initialize False (Not Taken). Predict current state;
-        then update state = actual.
-      - 2-bit saturating counter: states 0=SN, 1=WN, 2=WT, 3=ST (init 1).
-        Predict Taken if counter >= 2. Update: min(3, ctr + 1) if actual else max(0, ctr - 1).
+    Hint:
+      - A 1-bit predictor starts predicting Not Taken and switches state immediately
+        after every branch outcome.
+      - A 2-bit saturating counter moves through four states (Strongly/Weakly Not Taken
+        and Weakly/Strongly Taken), saturating at both ends so a single anomalous outcome
+        does not flip a strongly biased prediction.
     """
     raise NotImplementedError("Complete simulate_branch_predictors()")
 
@@ -72,10 +70,8 @@ def main() -> None:
     ]
     print("Without forwarding:", analyze_hazards(sample_loop, forwarding=False))
     print("With forwarding   :", analyze_hazards(sample_loop, forwarding=True))
-    # Uncomment once completed:
-    # print("Mic-1 ISUB:", mic1_isub_steps())
-    # nested = [True, True, True, True, False] * 4
-    # print("Branch hits (1-bit, 2-bit):", simulate_branch_predictors(nested))
+    # Hint: Once implemented, call your Mic-1 ISUB helper and branch predictor simulator
+    #       on a nested-loop branch trace to compare prediction accuracy.
 
 
 if __name__ == "__main__":

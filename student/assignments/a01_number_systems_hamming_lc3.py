@@ -1,7 +1,7 @@
 """Assignment 1 Starter Code: Number Systems, Hamming (12,8), and LC-3 Trace.
 
-Complete every function marked with TODO. Run the driver at the bottom to test
-your implementation against the worked checks before solving Assignment 1.
+Complete every function marked with TODO using the conceptual hints provided.
+Add your own verification calls inside main() once each function is ready.
 
 Run: python3 a01_number_systems_hamming_lc3.py
 """
@@ -14,13 +14,9 @@ def int_to_base(value: int, base: int) -> str:
     digits = "0123456789ABCDEF"
     if value == 0:
         return "0"
-    # TODO: Repeatedly divide `value` by `base`, collect remainders using `digits`,
-    #       and return the reversed string.
-    # Guide:
-    #   n = value
-    #   while n > 0:
-    #       append digits[n % base]
-    #       n //= base
+    # TODO: Convert `value` to the requested radix.
+    # Hint: Repeatedly divide by the base, map each remainder to its character
+    #       in `digits`, and reverse the collected characters at the end.
     raise NotImplementedError("Complete int_to_base()")
 
 
@@ -28,20 +24,19 @@ def dec_fraction_to_binary(num: float, max_frac_bits: int = 12) -> tuple[str, bo
     """Convert a non-negative decimal float to binary and flag repeating fractions."""
     integer_part = int(num)
     frac = round(num - integer_part, 10)
-    # TODO: Multiply `frac` by 2 in a loop (up to `max_frac_bits`).
-    # Guide:
-    #   - Keep a `seen` set of previous `frac` values to detect repeating cycles.
-    #   - If `frac * 2 >= 1.0`, append "1" and subtract 1.0; else append "0".
-    #   - Set `repeating = True` if `frac` repeats or remains > 0 after max_frac_bits.
-    #   - Return (f"{bin(integer_part)[2:]}.{bits}", repeating).
+    # TODO: Convert the fractional part to binary and detect repeating fractions.
+    # Hint: Multiply the fractional remainder by 2 each step; record the whole-number
+    #       digit produced and keep the remaining fraction. Track previously seen
+    #       remainders to spot cycles, and stop if you reach `max_frac_bits`.
     raise NotImplementedError("Complete dec_fraction_to_binary()")
 
 
 def twos_complement_8bit(bitstring: str) -> int:
     """Interpret an 8-bit binary string (spaces allowed) as a signed integer (-128..127)."""
     clean = bitstring.replace(" ", "")
-    # TODO: Parse `clean` as unsigned int `val`.
-    # Guide: If the sign bit (0x80) is set, return val - 256; otherwise return val.
+    # TODO: Interpret the 8-bit pattern as a signed two's complement integer.
+    # Hint: Parse the unsigned value first, then check whether the most significant
+    #       bit (sign bit) indicates a negative number and adjust accordingly.
     raise NotImplementedError("Complete twos_complement_8bit()")
 
 
@@ -57,17 +52,18 @@ def hamming_12_8_encode(data_bits: str) -> list[int]:
     for pos, bit in zip(data_positions, data_bits):
         code[pos] = int(bit)
 
-    # TODO: Compute even-parity bits for positions p in (1, 2, 4, 8).
-    # Guide:
-    #   - A parity bit `p` covers every position `i` in 1..12 where (i & p) != 0 and i != p.
-    #   - Set code[p] = sum(covered bits) % 2 so total 1s in each parity group is even.
+    # TODO: Populate the even-parity bits at power-of-two positions (1, 2, 4, 8).
+    # Hint: Each parity position covers every 1-based index whose binary representation
+    #       shares that bit position. Choose each parity bit so its group has an even
+    #       number of ones.
     raise NotImplementedError("Complete hamming_12_8_encode()")
 
 
 def hamming_12_8_syndrome(code: list[int]) -> int:
     """Return 1-based error position (0 means no single-bit error detected)."""
-    # TODO: Recompute parity across all positions i in 1..12 where (i & p) != 0.
-    # Guide: If parity sum % 2 == 1, add `p` to `syndrome`.
+    # TODO: Compute the syndrome to locate a single-bit flip.
+    # Hint: Check even parity across each power-of-two group (including the parity bit
+    #       itself). Add the position weight of every group with odd parity.
     raise NotImplementedError("Complete hamming_12_8_syndrome()")
 
 
@@ -95,11 +91,10 @@ def trace_lc3_program(program: list[int], start_addr: int = 0x3000) -> None:
         pc += 1
         op = (ir >> 12) & 0xF
 
-        # TODO: Decode and execute ADD (0x1), AND (0x5), NOT (0x9), LD (0x2), ST (0x3).
-        # Guide:
-        #   - DR  = (ir >> 9) & 0x7, SR1 = (ir >> 6) & 0x7
-        #   - Check mode bit (ir >> 5) & 1 for immediate (sext 5-bit) vs register (ir & 0x7).
-        #   - Remember to mask results to 16 bits (& 0xFFFF) and update `cc = set_cc(...)`.
+        # TODO: Decode and execute ADD, AND, NOT, LD, and ST instructions.
+        # Hint: Extract destination and source register fields from the instruction word,
+        #       distinguish immediate mode from register mode using the mode bit, mask
+        #       results to 16 bits, and refresh the condition codes after register writes.
         if op == 0xF and (ir & 0xFF) == 0x25:  # TRAP x25 (HALT)
             print(f"Step {step:2d} | PC=0x{old_pc:04X} | IR=0x{ir:04X} | HALT")
             break
@@ -112,27 +107,8 @@ def trace_lc3_program(program: list[int], start_addr: int = 0x3000) -> None:
 
 def main() -> None:
     print("Assignment 1 Starter Harness")
-    print("Uncomment each block below as you complete the corresponding TODO.\n")
-    # --- Quick Check 1: Binary/Hex/Unsigned/Signed ---
-    # for bits in ("0011 0101", "1001 1010"):
-    #     u = int(bits.replace(" ", ""), 2)
-    #     print(bits, f"Hex=0x{u:02X}", f"Unsigned={u}", f"Signed={twos_complement_8bit(bits)}")
-    #
-    # --- Quick Check 2: Fractional Binary ---
-    # print(dec_fraction_to_binary(19.625))
-    # print(dec_fraction_to_binary(13.3, max_frac_bits=10))
-    #
-    # --- Quick Check 3: Base Conversions ---
-    # for b in range(2, 10):
-    #     print(f"base {b}: {int_to_base(42, b)}")
-    #
-    # --- Quick Check 4: Hamming (12,8) ---
-    # cw = hamming_12_8_encode("10011100")
-    # cw[3] ^= 1
-    # print("Detected error at position:", hamming_12_8_syndrome(cw))
-    #
-    # --- Quick Check 5: LC-3 Trace ---
-    # trace_lc3_program([0x5020, 0x1025, 0x923F, 0x1261, 0x1401, 0xF025])
+    print("Add calls here to verify binary/hex/signed conversions, fractional binary,")
+    print("base 2..9 conversions, Hamming (12,8) syndrome decoding, and LC-3 tracing.")
 
 
 if __name__ == "__main__":

@@ -9,21 +9,21 @@
         LD   R0, STR_BASE       ; R0 <- x3200 (pointer to current char)
         AND  R2, R2, #0         ; R2 <- 0 (match counter)
 
-        ; TODO (Step 2): Negate R1 into R3 using two's complement (~R1 + 1)
-        ; Guide:
-        ;   NOT R3, R1
-        ;   ADD R3, R3, #1
+        ; TODO (Step 2): Negate the target character into another register.
+        ; Hint: Form its two's complement (bitwise invert, then add one) so you
+        ;       can test equality by addition and inspect the zero condition code.
 
 LOOP
-        ; TODO (Step 3): Load current char from mem[R0] into R4 using LDR.
-        ;                Branch to DONE if the char is 0x0000 (BRz DONE).
+        ; TODO (Step 3): Read the current character pointed to by R0.
+        ; Hint: Check whether it is the null terminator; if so, branch to DONE.
 
-        ; TODO (Step 4): Compare R4 and R1 via R5 <- R4 + R3.
-        ;                If R5 != 0, skip incrementing R2 (BRnp SKIP).
-        ;                Increment R2 (match found).
+        ; TODO (Step 4): Compare the current character with the target character.
+        ; Hint: Add the negated target to the current character. Skip incrementing
+        ;       the match counter when the result is non-zero.
 
 SKIP
-        ; TODO (Step 5): Advance string pointer R0 by 1 and jump back to LOOP.
+        ; TODO (Step 5): Move the string pointer to the next character and repeat
+        ;                from LOOP unconditionally.
 
 DONE
         TRAP x25                ; HALT

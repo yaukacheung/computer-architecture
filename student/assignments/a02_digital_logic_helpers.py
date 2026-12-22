@@ -35,10 +35,11 @@ def print_7seg_truth_table() -> None:
 def seg_a_sop(w: int, x: int, y: int, z: int) -> int:
     """TODO: Implement your minimal K-map SOP Boolean expression for segment 'a'.
 
-    Guide:
-      - Group 1s from BCD_7SEG[0..9][0] and treat inputs 10..15 as don't-cares (X).
-      - Return 0 or 1. You should achieve 0 mismatches against BCD 0..9.
-      - Add matching functions seg_b_sop .. seg_g_sop for all seven segments.
+    Hint:
+      - Group ones from the segment 'a' column for inputs 0 through 9, treating
+        inputs 10 through 15 as don't-cares.
+      - Return 0 or 1, and confirm zero mismatches against BCD digits 0 through 9.
+      - Create matching functions for segments 'b' through 'g'.
     """
     raise NotImplementedError("Complete seg_a_sop(w, x, y, z)")
 
@@ -50,18 +51,15 @@ def verify_2bit_twos_complement_adder() -> None:
         for b_bits in range(4):
             a_val = a_bits - 4 if (a_bits & 2) else a_bits
             b_val = b_bits - 4 if (b_bits & 2) else b_bits
-            # TODO: Compute 2-bit wrapped sum and signed overflow bit.
-            # Guide:
-            #   - sum_bits = (a_bits + b_bits) & 0x3
-            #   - Extract sign bits: s1 = (a_bits >> 1) & 1, s0 = (b_bits >> 1) & 1,
-            #     s_out = (sum_bits >> 1) & 1
-            #   - Signed overflow occurs when s1 == s0 and s_out != s1.
+            # TODO: Compute the wrapped 2-bit sum and the signed overflow indicator.
+            # Hint: Compare the sign bits of both operands with the sign bit of the
+            #       resulting 2-bit sum to decide when signed overflow occurred.
             _ = (a_val, b_val)
-    print("  Implement sum_bits and overflow calculation above.")
+    print("  Implement the sum and overflow check for all 16 combinations above.")
 
 
 def simulate_rising_edge_dff() -> None:
-    """TODO: Update Q only on a rising clock edge (prev_clk == 0 and clk == 1)."""
+    """TODO: Update Q only on a rising clock edge."""
     print("\n=== 3. Rising-Edge-Triggered D Flip-Flop Waveform ===")
     events = [
         ("t0", 0, 0, 1),
@@ -73,19 +71,14 @@ def simulate_rising_edge_dff() -> None:
     ]
     q = 0
     for label, prev_clk, clk, d in events:
-        # TODO: Detect rising edge (prev_clk == 0 and clk == 1) and update `q = d`.
-        # Guide: On all other transitions (0->0, 1->1, 1->0), `q` must stay unchanged.
+        # TODO: Capture the data input into Q only when the clock transitions low to high.
+        # Hint: On steady-low, steady-high, and falling-edge transitions, Q must hold.
         print(f"  {label}: CLK {prev_clk}->{clk} | D={d} -> Q={q}")
 
 
 def main() -> None:
     print_7seg_truth_table()
-    # Uncomment once you implement seg_a_sop:
-    # mismatches = [
-    #     n for n in range(10)
-    #     if seg_a_sop((n >> 3) & 1, (n >> 2) & 1, (n >> 1) & 1, n & 1) != BCD_7SEG[n][0]
-    # ]
-    # print(f"Segment 'a' mismatches on 0..9: {len(mismatches)}")
+    # Hint: After completing seg_a_sop, test it across BCD inputs 0..9 and verify 0 mismatches.
     verify_2bit_twos_complement_adder()
     simulate_rising_edge_dff()
 

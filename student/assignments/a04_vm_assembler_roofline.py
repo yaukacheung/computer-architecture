@@ -13,12 +13,10 @@ from collections import deque
 def decompose_48bit_va(addr: int) -> dict[str, int]:
     """TODO: Split a 48-bit virtual address into 4-level page indices + offset.
 
-    Guide (bits from MSB to LSB):
-      - PML4  : bits 47..39 (9 bits -> (addr >> 39) & 0x1FF)
-      - PDPT  : bits 38..30 (9 bits)
-      - PD    : bits 29..21 (9 bits)
-      - PT    : bits 20..12 (9 bits)
-      - Offset: bits 11..0  (12 bits -> 4 KiB page)
+    Hint:
+      - Standard 4-level paging with 4 KiB pages uses a 12-bit byte offset at the
+        least-significant end, preceded by four 9-bit table indices from most
+        significant to least significant (PML4, PDPT, PD, PT).
     """
     raise NotImplementedError("Complete decompose_48bit_va()")
 
@@ -28,34 +26,32 @@ def fifo_faults(refs: list[int], frames: int) -> int:
     q: deque[int] = deque()
     in_mem: set[int] = set()
     faults = 0
-    # Guide: On a miss, increment faults; if full, popleft() from q and remove
-    #        from in_mem; append new page to q and add to in_mem.
+    # Hint: Skip hits. On a miss, record a fault; if memory is full, evict the oldest
+    #       resident page before inserting the newly referenced page.
     _ = (q, in_mem, faults)
     raise NotImplementedError("Complete fifo_faults()")
 
 
 def lru_faults(refs: list[int], frames: int) -> int:
     """TODO: Return page-fault count using LRU replacement."""
-    # Guide: Maintain a list ordered least-recently-used (front) to most (back).
-    #        On hit, move page to back. On miss, evict index 0 if full, append page.
+    # Hint: Keep resident pages ordered from least recently used to most recently used.
+    #       Refresh a page's recency on a hit; on a miss when full, evict the least
+    #       recently used page before inserting the new one.
     raise NotImplementedError("Complete lru_faults()")
 
 
 def optimal_faults(refs: list[int], frames: int) -> int:
     """TODO: Return page-fault count using Belady's Optimal replacement."""
-    # Guide: On miss when full, look at refs[i+1:] and evict the page whose next
-    #        use is farthest away (or never occurs again -> float("inf")).
+    # Hint: On a miss when full, look ahead in the remaining reference string and evict
+    #       the resident page whose next use is farthest in the future (or never occurs).
     raise NotImplementedError("Complete optimal_faults()")
 
 
 def pass1_lc3_symbol_table(lines: list[str]) -> dict[str, int]:
     """TODO: Perform Pass 1 of a two-pass LC-3 assembler and return {label: addr}."""
-    # Guide:
-    #   - Strip comments starting with ';'.
-    #   - Set ILC from `.ORIG x...` and stop at `.END`.
-    #   - If the first token is a label (not an opcode or directive), record sym[label] = ILC.
-    #   - Advance ILC by 1 for instructions/.FILL, by N for `.BLKW #N`,
-    #     and by len(str)+1 for `.STRINGZ "..."`.
+    # Hint: Strip comments, initialize the instruction location counter from the origin
+    #       directive, stop at the end directive, record labels at the current ILC, and
+    #       advance the ILC by the exact number of words each line reserves.
     raise NotImplementedError("Complete pass1_lc3_symbol_table()")
 
 
@@ -72,22 +68,18 @@ def performance_metrics(
 ) -> dict[str, float]:
     """TODO: Compute Amdahl's Law speedup, 2-level AMAT, and Roofline ridge point.
 
-    Guide:
-      - Amdahl = 1 / ((1 - f) + f / S)
-      - AMAT   = L1_hit + L1_mr * (L2_hit + L2_mr * Mem_penalty)
-      - Ridge  = Peak_TFLOPS / Mem_BW_TB_s  (FLOP/byte)
+    Hint:
+      - Combine serial and accelerated parallel execution fractions for Amdahl's Law.
+      - Nest L2 miss penalty inside the L1 miss rate for two-level AMAT.
+      - Divide peak compute throughput by peak memory bandwidth for the ridge point.
     """
     raise NotImplementedError("Complete performance_metrics()")
 
 
 def main() -> None:
     print("Assignment 4 Starter Harness")
-    print("Uncomment each block below as you complete the corresponding TODO.")
-    # print(decompose_48bit_va(0x00007FFF_12345678))
-    # refs = [2, 3, 2, 1, 5, 2, 4, 5, 3, 2, 5, 2]
-    # for f in (3, 4):
-    #     print(f, fifo_faults(refs, f), lru_faults(refs, f), optimal_faults(refs, f))
-    # print(performance_metrics(0.85, 8.0, 1.0, 0.04, 10.0, 0.15, 180.0, 40.0, 8.0))
+    print("Add calls here to test 48-bit address decomposition, FIFO/LRU/Optimal page")
+    print("fault counts, Pass-1 LC-3 symbol table generation, and performance metrics.")
 
 
 if __name__ == "__main__":
