@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Computer Architecture — Computer Architecture</title>
+<title>Computer Architecture — Course &amp; Textbook</title>
 <link rel="stylesheet" href="style.css"></head>
 <body>
-<nav><input id="search" placeholder="Search chapters & labs..." oninput="runSearch(this.value)">
+<nav><input id="search" placeholder="Search chapters &amp; labs..." oninput="runSearch(this.value)">
 <div id="search-results"></div>
 <h2>Course &amp; Overview</h2>
 <a href="index.html">Home</a>
@@ -12,16 +12,16 @@
 <a href="syllabus-mapping.html">16-Week Syllabus Mapping</a>
 <a href="interactive/computer-architecture-kinetic-forge.html">Interactive Hardware Forge</a>
 <h2>Chapters</h2>
-<a href="chapters/01-multilevel-machines-and-evolution.html">1. Multilevel Machines And Evolution</a>
+<a href="chapters/01-multilevel-machines-and-evolution.html">1. Multilevel Machines and Evolution</a>
 <a href="chapters/02-computer-systems-organization.html">2. Computer Systems Organization</a>
-<a href="chapters/03-number-systems-and-floating-point.html">3. Number Systems And Floating Point</a>
+<a href="chapters/03-number-systems-and-floating-point.html">3. Number Systems and Floating Point</a>
 <a href="chapters/04-digital-logic-level.html">4. Digital Logic Level</a>
 <a href="chapters/05-microarchitecture-level.html">5. Microarchitecture Level</a>
 <a href="chapters/06-instruction-set-architecture.html">6. Instruction Set Architecture</a>
 <a href="chapters/07-operating-system-machine-level.html">7. Operating System Machine Level</a>
 <a href="chapters/08-assembly-language-level.html">8. Assembly Language Level</a>
 <a href="chapters/09-parallel-computer-architectures.html">9. Parallel Computer Architectures</a>
-<a href="chapters/10-performance-analysis-and-modern-frontiers.html">10. Performance Analysis And Modern Frontiers</a>
+<a href="chapters/10-performance-analysis-and-modern-frontiers.html">10. Performance Analysis and Modern Frontiers</a>
 <h2>Hands-On Lab Manual</h2>
 <a href="labs/week-01-lab.html">Week 1 Lab</a>
 <a href="labs/week-02-lab.html">Week 2 Lab</a>
@@ -38,9 +38,9 @@
 <a href="labs/week-14-lab.html">Week 14 Lab</a>
 <a href="labs/week-15-lab.html">Week 15 Lab</a>
 <h2>Reference</h2>
-<a href="appendices/appendix-a-lc3-reference.html">Appendix A Lc3 Reference</a>
-<a href="appendices/appendix-b-logisim-and-toolchain.html">Appendix B Logisim And Toolchain</a>
-<a href="appendices/appendix-c-boolean-identities-and-ieee754.html">Appendix C Boolean Identities And Ieee754</a>
+<a href="appendices/appendix-a-lc3-reference.html">Appendix A: LC-3 Reference</a>
+<a href="appendices/appendix-b-logisim-and-toolchain.html">Appendix B: Logisim and Toolchain</a>
+<a href="appendices/appendix-c-boolean-identities-and-ieee754.html">Appendix C: Boolean Identities and IEEE 754</a>
 <a href="glossary.html">Glossary</a>
 <a href="references.html">References</a></nav>
 <main><h1>Computer Architecture</h1>
@@ -48,27 +48,27 @@
 <p><strong>From Transistors and Digital Logic to Microarchitecture, Operating Systems, and Chiplet-Scale Parallel Computers</strong></p>
 <p><strong>Author:</strong> Yau Ka Cheung</p>
 <p><strong>Copyright:</strong> © 2026 Yau Ka Cheung. All rights reserved.</p>
-<p>This single-source technical book bridges classic multilevel computer organization with modern processor engineering—covering digital logic, Hamming ECC, IEEE 754 and reduced-precision AI formats, Mic-1 microprogramming, LC-3 machine execution, virtual memory, two-pass assemblers, RISC-V RVA23, AMD Zen 5, PCIe 6.0/7.0, CXL 3.1, NVIDIA Blackwell dual-die chiplets, UCIe 3.0, and transient-execution hardware security.</p>
-<h2>Repository Editions</h2>
+<p>This technical textbook bridges classic multilevel computer organization with modern processor engineering—covering digital logic, Hamming ECC, IEEE 754 and reduced-precision AI formats, Mic-1 microprogramming, LC-3 machine execution, virtual memory, two-pass assemblers, RISC-V RVA23, AMD Zen 5, PCIe 6.0/7.0, CXL 3.1, NVIDIA Blackwell dual-die chiplets, UCIe 3.0, and transient-execution hardware security.</p>
+<h2>Student Course Resources</h2>
 <ul>
-<li><strong>Canonical Source (<code>chapters/</code>, <code>diagrams/</code>, <code>appendices/</code>, <code>labs/</code>):</strong> Ten numbered chapters, 20 original vector SVG diagrams, three reference appendices, five consolidated standalone module labs, and 14 weekly hands-on lab guides.</li>
-<li><strong>GitHub Pages Edition (<code>docs/</code>):</strong> Prebuilt static HTML site with client-side search, responsive navigation, syllabus mapping, SVG figures, and downloadable weekly lab slide decks.</li>
-<li><strong>Standalone Leanpub &amp; Print Edition (<code>leanpub/</code>):</strong> Valid EPUB 3.0, single-file print-ready HTML with base64-embedded artwork, cover JPEG, and sanitized Markua manuscript containing zero university syllabus or classroom dependencies.</li>
-<li><strong>Public Course Portal (<code>student/</code>):</strong> Solution-free lecture and lab slide decks, four assignment handouts, exam study guides, and the final project specification.</li>
-<li><strong>Private Instructor Materials (<code>instructor/</code>):</strong> Excluded via <code>.gitignore</code>; contains solution keys, grading rubrics, and LMS-ready multiple-choice CSV exam banks.</li>
+<li><strong>Interactive Hardware Forge:</strong> Offline 7-machine 3D isometric simulator covering Hamming ECC, Digital Logic &amp; ALU, 5-Stage Pipeline &amp; Hazards, LC-3 ISA, Virtual Memory &amp; TLB, Two-Pass Assembler &amp; GOT/PLT, and Dual-Die Chiplets &amp; MESI Coherence.</li>
+<li><strong>Assignments &amp; Starter Code (<code>student/assignments/</code>):</strong> Four solution-free handouts paired directly with Python 3 and LC-3 assembly <code>TODO</code> starter files and plain-English hints.</li>
+<li><strong>Final Project (<code>student/final-project/</code>):</strong> Trace-driven L1D/L2 cache and branch predictor simulator specification, starter CLI implementation, synthetic traces, and automated unit tests.</li>
+<li><strong>Exam Study Guides (<code>student/exams/</code>):</strong> Targeted topic checklists, key formulas, common pitfalls, and self-check drills for Quizzes 1–2, Midterm, and Final.</li>
+<li><strong>Labs, Slides &amp; Circuits (<code>student/labs/</code>, <code>student/lectures/</code>):</strong> 14 lecture decks, 14 lab decks, and 6 starter Logisim <code>.circ</code> circuits.</li>
 </ul>
 <h2>Chapters</h2>
 <ul>
-<li><a href="chapters/01-multilevel-machines-and-evolution.html">Multilevel Machines and Computing Evolution</a></li>
-<li><a href="chapters/02-computer-systems-organization.html">Computer Systems Organization</a></li>
-<li><a href="chapters/03-number-systems-and-floating-point.html">Number Systems, Signed Arithmetic, and Floating-Point Representation</a></li>
-<li><a href="chapters/04-digital-logic-level.html">The Digital Logic Level</a></li>
-<li><a href="chapters/05-microarchitecture-level.html">The Microarchitecture Level</a></li>
-<li><a href="chapters/06-instruction-set-architecture.html">The Instruction Set Architecture Level and LC-3</a></li>
-<li><a href="chapters/07-operating-system-machine-level.html">The Operating System Machine Level</a></li>
-<li><a href="chapters/08-assembly-language-level.html">The Assembly Language Level</a></li>
-<li><a href="chapters/09-parallel-computer-architectures.html">Parallel Computer Architectures</a></li>
-<li><a href="chapters/10-performance-analysis-and-modern-frontiers.html">Performance Analysis, Hardware Security, and Emerging Frontiers</a></li>
+<li><a href="chapters/01-multilevel-machines-and-evolution.html">1. Multilevel Machines and Computing Evolution</a></li>
+<li><a href="chapters/02-computer-systems-organization.html">2. Computer Systems Organization</a></li>
+<li><a href="chapters/03-number-systems-and-floating-point.html">3. Number Systems, Signed Arithmetic, and Floating-Point Representation</a></li>
+<li><a href="chapters/04-digital-logic-level.html">4. The Digital Logic Level</a></li>
+<li><a href="chapters/05-microarchitecture-level.html">5. The Microarchitecture Level</a></li>
+<li><a href="chapters/06-instruction-set-architecture.html">6. The Instruction Set Architecture Level and LC-3</a></li>
+<li><a href="chapters/07-operating-system-machine-level.html">7. The Operating System Machine Level</a></li>
+<li><a href="chapters/08-assembly-language-level.html">8. The Assembly Language Level</a></li>
+<li><a href="chapters/09-parallel-computer-architectures.html">9. Parallel Computer Architectures</a></li>
+<li><a href="chapters/10-performance-analysis-and-modern-frontiers.html">10. Performance Analysis, Hardware Security, and Emerging Frontiers</a></li>
 </ul></main>
 <script>
 let IDX = [];
