@@ -1,5 +1,24 @@
-# Private instructor solutions, rubrics, and exam banks
+# Private instructor solutions, rubrics, and exam banks (NEVER commit or push)
 instructor/
+
+# Internal build/audit scripts and publishing sources
+scripts/
+leanpub/
+
+# Canonical authoring source copies (student-safe copy lives in student/book/)
+chapters/
+diagrams/
+labs/
+appendices/
+GLOSSARY.md
+PREFACE.md
+REFERENCES.md
+SYLLABUS_MAPPING.md
+
+# Local reference materials and scratch files
+ref/
+tmp/
+*.bak
 
 # OS and editor artifacts
 .DS_Store
