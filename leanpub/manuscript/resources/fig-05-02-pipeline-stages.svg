@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="360" viewBox="0 0 760 360">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/></marker><marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0369A1"/></marker></defs>
+<style>
+  text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }
+  .title { font-size: 16px; font-weight: 700; fill: #0F172A; }
+  .subtitle { font-size: 11px; fill: #475569; }
+  .label { font-size: 12px; font-weight: 600; fill: #0F172A; }
+  .small { font-size: 10.5px; fill: #334155; }
+  .mono { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 10.5px; fill: #0F172A; }
+  .white { fill: #FFFFFF; font-size: 11.5px; font-weight: 600; }
+</style>
+<rect x="0" y="0" width="760" height="360" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+<text x="24" y="30" class="title">Figure 5.2: Instruction Pipelining and Overlap</text>
+<text x="24" y="48" class="subtitle">Ideal 1 CPI throughput once filled; hazards resolved via forwarding, stalls, and branch prediction</text>
+<text x="120" y="78" text-anchor="middle" class="small">C1</text>
+<text x="192" y="78" text-anchor="middle" class="small">C2</text>
+<text x="264" y="78" text-anchor="middle" class="small">C3</text>
+<text x="336" y="78" text-anchor="middle" class="small">C4</text>
+<text x="408" y="78" text-anchor="middle" class="small">C5</text>
+<text x="480" y="78" text-anchor="middle" class="small">C6</text>
+<text x="552" y="78" text-anchor="middle" class="small">C7</text>
+<text x="624" y="78" text-anchor="middle" class="small">C8</text>
+<text x="32" y="116" class="label">Inst 1</text>
+<rect x="90" y="92" width="64" height="36" rx="6" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5"/><text x="122.0" y="114.0" text-anchor="middle" class="label">IF</text>
+<rect x="162" y="92" width="64" height="36" rx="6" fill="#E0E7FF" stroke="#4F46E5" stroke-width="1.5"/><text x="194.0" y="114.0" text-anchor="middle" class="label">ID</text>
+<rect x="234" y="92" width="64" height="36" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/><text x="266.0" y="114.0" text-anchor="middle" class="label">EX</text>
+<rect x="306" y="92" width="64" height="36" rx="6" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/><text x="338.0" y="114.0" text-anchor="middle" class="label">MEM</text>
+<rect x="378" y="92" width="64" height="36" rx="6" fill="#F3E8FF" stroke="#7C3AED" stroke-width="1.5"/><text x="410.0" y="114.0" text-anchor="middle" class="label">WB</text>
+<text x="32" y="162" class="label">Inst 2</text>
+<rect x="162" y="138" width="64" height="36" rx="6" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5"/><text x="194.0" y="160.0" text-anchor="middle" class="label">IF</text>
+<rect x="234" y="138" width="64" height="36" rx="6" fill="#E0E7FF" stroke="#4F46E5" stroke-width="1.5"/><text x="266.0" y="160.0" text-anchor="middle" class="label">ID</text>
+<rect x="306" y="138" width="64" height="36" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/><text x="338.0" y="160.0" text-anchor="middle" class="label">EX</text>
+<rect x="378" y="138" width="64" height="36" rx="6" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/><text x="410.0" y="160.0" text-anchor="middle" class="label">MEM</text>
+<rect x="450" y="138" width="64" height="36" rx="6" fill="#F3E8FF" stroke="#7C3AED" stroke-width="1.5"/><text x="482.0" y="160.0" text-anchor="middle" class="label">WB</text>
+<text x="32" y="208" class="label">Inst 3</text>
+<rect x="234" y="184" width="64" height="36" rx="6" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5"/><text x="266.0" y="206.0" text-anchor="middle" class="label">IF</text>
+<rect x="306" y="184" width="64" height="36" rx="6" fill="#E0E7FF" stroke="#4F46E5" stroke-width="1.5"/><text x="338.0" y="206.0" text-anchor="middle" class="label">ID</text>
+<rect x="378" y="184" width="64" height="36" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/><text x="410.0" y="206.0" text-anchor="middle" class="label">EX</text>
+<rect x="450" y="184" width="64" height="36" rx="6" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/><text x="482.0" y="206.0" text-anchor="middle" class="label">MEM</text>
+<rect x="522" y="184" width="64" height="36" rx="6" fill="#F3E8FF" stroke="#7C3AED" stroke-width="1.5"/><text x="554.0" y="206.0" text-anchor="middle" class="label">WB</text>
+<text x="32" y="254" class="label">Inst 4</text>
+<rect x="306" y="230" width="64" height="36" rx="6" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5"/><text x="338.0" y="252.0" text-anchor="middle" class="label">IF</text>
+<rect x="378" y="230" width="64" height="36" rx="6" fill="#E0E7FF" stroke="#4F46E5" stroke-width="1.5"/><text x="410.0" y="252.0" text-anchor="middle" class="label">ID</text>
+<rect x="450" y="230" width="64" height="36" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/><text x="482.0" y="252.0" text-anchor="middle" class="label">EX</text>
+<rect x="522" y="230" width="64" height="36" rx="6" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/><text x="554.0" y="252.0" text-anchor="middle" class="label">MEM</text>
+<rect x="594" y="230" width="64" height="36" rx="6" fill="#F3E8FF" stroke="#7C3AED" stroke-width="1.5"/><text x="626.0" y="252.0" text-anchor="middle" class="label">WB</text>
+<rect x="30" y="290" width="700" height="44" rx="6" fill="#FFF7ED" stroke="#EA580C" stroke-width="1.5"/><text x="380.0" y="316.0" text-anchor="middle" class="label">Modern Out-of-Order Front End (Zen 5 / Lion Cove): Dual-bank Decode → Register Renaming → ROB → Superscalar Execution</text>
+</svg>

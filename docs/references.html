@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>References — Computer Architecture</title>
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<nav><input id="search" placeholder="Search chapters & labs..." oninput="runSearch(this.value)">
+<div id="search-results"></div>
+<h2>Course &amp; Overview</h2>
+<a href="index.html">Home</a>
+<a href="preface.html">Preface</a>
+<a href="syllabus-mapping.html">16-Week Syllabus Mapping</a>
+<h2>Chapters</h2>
+<a href="chapters/01-multilevel-machines-and-evolution.html">1. Multilevel Machines And Evolution</a>
+<a href="chapters/02-computer-systems-organization.html">2. Computer Systems Organization</a>
+<a href="chapters/03-number-systems-and-floating-point.html">3. Number Systems And Floating Point</a>
+<a href="chapters/04-digital-logic-level.html">4. Digital Logic Level</a>
+<a href="chapters/05-microarchitecture-level.html">5. Microarchitecture Level</a>
+<a href="chapters/06-instruction-set-architecture.html">6. Instruction Set Architecture</a>
+<a href="chapters/07-operating-system-machine-level.html">7. Operating System Machine Level</a>
+<a href="chapters/08-assembly-language-level.html">8. Assembly Language Level</a>
+<a href="chapters/09-parallel-computer-architectures.html">9. Parallel Computer Architectures</a>
+<a href="chapters/10-performance-analysis-and-modern-frontiers.html">10. Performance Analysis And Modern Frontiers</a>
+<h2>Hands-On Lab Manual</h2>
+<a href="labs/week-01-lab.html">Week 1 Lab</a>
+<a href="labs/week-02-lab.html">Week 2 Lab</a>
+<a href="labs/week-03-lab.html">Week 3 Lab</a>
+<a href="labs/week-04-lab.html">Week 4 Lab</a>
+<a href="labs/week-05-lab.html">Week 5 Lab</a>
+<a href="labs/week-06-lab.html">Week 6 Lab</a>
+<a href="labs/week-07-lab.html">Week 7 Lab</a>
+<a href="labs/week-09-lab.html">Week 9 Lab</a>
+<a href="labs/week-10-lab.html">Week 10 Lab</a>
+<a href="labs/week-11-lab.html">Week 11 Lab</a>
+<a href="labs/week-12-lab.html">Week 12 Lab</a>
+<a href="labs/week-13-lab.html">Week 13 Lab</a>
+<a href="labs/week-14-lab.html">Week 14 Lab</a>
+<a href="labs/week-15-lab.html">Week 15 Lab</a>
+<h2>Reference</h2>
+<a href="appendices/appendix-a-lc3-reference.html">Appendix A Lc3 Reference</a>
+<a href="appendices/appendix-b-logisim-and-toolchain.html">Appendix B Logisim And Toolchain</a>
+<a href="appendices/appendix-c-boolean-identities-and-ieee754.html">Appendix C Boolean Identities And Ieee754</a>
+<a href="glossary.html">Glossary</a>
+<a href="references.html">References</a></nav>
+<main><h1>References</h1>
+<ul>
+<li>Tanenbaum, A. S., &amp; Austin, T. (2013). <em>Structured Computer Organization</em> (6th ed.). Pearson. ISBN 978-0-13-291652-3.</li>
+<li>Patt, Y. N., &amp; Patel, S. J. (2019). <em>Introduction to Computing Systems: From Bits &amp; Gates to C/C++ &amp; Beyond</em> (3rd ed.). McGraw-Hill Education. (LC-3 ISA reference.)</li>
+<li>Hennessy, J. L., &amp; Patterson, D. A. (2019). <em>Computer Architecture: A Quantitative Approach</em> (6th ed.). Morgan Kaufmann.</li>
+<li>Patterson, D. A., &amp; Hennessy, J. L. (2020). <em>Computer Organization and Design: RISC-V Edition</em> (2nd ed.). Morgan Kaufmann.</li>
+<li>RISC-V International. (2024). <em>RVA23 Profile Standard (<code>RVA23U64</code> / <code>RVA23S64</code>)</em>. https://riscv.org/blog/risc-v-announces-ratification-of-the-rva23-profile-standard/</li>
+<li>RISC-V International. (2026). <em>RISC-V ISA Manuals Ratified as ISO/IEC 26791 International Standards</em>. https://docs.riscv.org/reference/rva23/_attachments/rva23-profile.pdf</li>
+<li>PCI-SIG. <em>PCI Express 6.0 (2022) and PCI Express 7.0 (2025) Specifications</em>. https://www.kalrayinc.com/learn/chiplets-memory/pcie-6-and-7/</li>
+<li>Compute Express Link Consortium. <em>CXL 3.0, 3.1, and 3.2 Specifications over PCIe 6.0 PHY</em>. https://things-embedded.com/us/white-paper/pcie-generations/</li>
+<li>UCIe Consortium. (2025). <em>Universal Chiplet Interconnect Express (UCIe) 3.0 Specification</em>. https://www.insidedeeptech.com/chiplets-ucie-full-guide/</li>
+<li>Byrne, J. (2024). <em>AMD Zen 5 Microarchitecture Analysis</em>. XPU.pub. https://xpu.pub/2024/07/16/amd-zen-5/</li>
+<li>NVIDIA Corporation / Packet.ai. (2026). <em>Blackwell Architecture (B200 Dual-Die, NV-HBI, HBM3E, NVLink 5)</em>. https://packet.ai/blog/nvidia-blackwell-architecture</li>
+<li>Kocher, P., et al. (2019). <em>Spectre Attacks: Exploiting Speculative Execution</em>. IEEE Symposium on Security and Privacy (S&amp;P).</li>
+<li>Lipp, M., et al. (2018). <em>Meltdown: Reading Kernel Memory from User Space</em>. USENIX Security Symposium.</li>
+<li>Williams, S., Waterman, A., &amp; Patterson, D. (2009). <em>Roofline: An Insightful Visual Performance Model for Multicore Architectures</em>. Communications of the ACM, 52(4), 65–76.</li>
+</ul></main>
+<script>
+let IDX = [];
+fetch('search-index.json').then(r=>r.json()).then(d=>IDX=d).catch(()=>{});
+function runSearch(q){
+  const el = document.getElementById('search-results');
+  q = (q||'').trim().toLowerCase();
+  if(!q){ el.innerHTML=''; return; }
+  const hits = IDX.filter(x => x.title.toLowerCase().includes(q) || x.body.toLowerCase().includes(q)).slice(0,6);
+  el.innerHTML = hits.map(h => `<a href="${h.url}" style="background:#1e3a5f;margin:2px 0;">${h.title}</a>`).join('');
+}
+</script>
+</body></html>

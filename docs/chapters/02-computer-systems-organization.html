@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 2: Computer Systems Organization — Computer Architecture</title>
+<link rel="stylesheet" href="../style.css"></head>
+<body>
+<nav><input id="search" placeholder="Search chapters & labs..." oninput="runSearch(this.value)">
+<div id="search-results"></div>
+<h2>Course &amp; Overview</h2>
+<a href="../index.html">Home</a>
+<a href="../preface.html">Preface</a>
+<a href="../syllabus-mapping.html">16-Week Syllabus Mapping</a>
+<h2>Chapters</h2>
+<a href="../chapters/01-multilevel-machines-and-evolution.html">1. Multilevel Machines And Evolution</a>
+<a href="../chapters/02-computer-systems-organization.html">2. Computer Systems Organization</a>
+<a href="../chapters/03-number-systems-and-floating-point.html">3. Number Systems And Floating Point</a>
+<a href="../chapters/04-digital-logic-level.html">4. Digital Logic Level</a>
+<a href="../chapters/05-microarchitecture-level.html">5. Microarchitecture Level</a>
+<a href="../chapters/06-instruction-set-architecture.html">6. Instruction Set Architecture</a>
+<a href="../chapters/07-operating-system-machine-level.html">7. Operating System Machine Level</a>
+<a href="../chapters/08-assembly-language-level.html">8. Assembly Language Level</a>
+<a href="../chapters/09-parallel-computer-architectures.html">9. Parallel Computer Architectures</a>
+<a href="../chapters/10-performance-analysis-and-modern-frontiers.html">10. Performance Analysis And Modern Frontiers</a>
+<h2>Hands-On Lab Manual</h2>
+<a href="../labs/week-01-lab.html">Week 1 Lab</a>
+<a href="../labs/week-02-lab.html">Week 2 Lab</a>
+<a href="../labs/week-03-lab.html">Week 3 Lab</a>
+<a href="../labs/week-04-lab.html">Week 4 Lab</a>
+<a href="../labs/week-05-lab.html">Week 5 Lab</a>
+<a href="../labs/week-06-lab.html">Week 6 Lab</a>
+<a href="../labs/week-07-lab.html">Week 7 Lab</a>
+<a href="../labs/week-09-lab.html">Week 9 Lab</a>
+<a href="../labs/week-10-lab.html">Week 10 Lab</a>
+<a href="../labs/week-11-lab.html">Week 11 Lab</a>
+<a href="../labs/week-12-lab.html">Week 12 Lab</a>
+<a href="../labs/week-13-lab.html">Week 13 Lab</a>
+<a href="../labs/week-14-lab.html">Week 14 Lab</a>
+<a href="../labs/week-15-lab.html">Week 15 Lab</a>
+<h2>Reference</h2>
+<a href="../appendices/appendix-a-lc3-reference.html">Appendix A Lc3 Reference</a>
+<a href="../appendices/appendix-b-logisim-and-toolchain.html">Appendix B Logisim And Toolchain</a>
+<a href="../appendices/appendix-c-boolean-identities-and-ieee754.html">Appendix C Boolean Identities And Ieee754</a>
+<a href="../glossary.html">Glossary</a>
+<a href="../references.html">References</a></nav>
+<main><h1>Chapter 2: Computer Systems Organization</h1>
+<h2>Learning Objectives</h2>
+<p>After completing this chapter, you will be able to:</p>
+<ul>
+<li>Describe the internal components of a von Neumann CPU and trace the fetch-decode-execute cycle step by step.</li>
+<li>Compare pipelining, superscalar issue, SIMD vector execution, and multicore/multicomputer organizations.</li>
+<li>Calculate word counts, address space limits, and big-endian versus little-endian byte layouts for multi-byte data structures.</li>
+<li>Construct and decode Hamming single-error-correcting (SEC) and SEC-DED codes to locate and repair flipped bits in memory.</li>
+<li>Evaluate modern storage, RAID, PCIe 6.0/7.0, and CXL 3.1 interconnect tradeoffs across throughput, latency, and reliability.</li>
+</ul>
+<h2>2.1 Processor Organization and Instruction Execution</h2>
+<h3>2.1.1 The CPU Datapath and Fetch-Decode-Execute Cycle</h3>
+<p>Every stored-program processor executes instructions by coordinating three internal units: a <strong>control unit</strong> (housing the Program Counter <code>PC</code> and Instruction Register <code>IR</code>), a <strong>register file</strong> (fast on-chip temporary storage), and an <strong>Arithmetic Logic Unit (ALU)</strong> performing arithmetic and bitwise logic.</p>
+<p>Each instruction passes through a deterministic loop:</p>
+<ul>
+<li><strong>Fetch:</strong> Read the instruction word located at memory address <code>PC</code> into <code>IR</code>.</li>
+<li><strong>Increment PC:</strong> Advance <code>PC</code> to point to the next sequential instruction (typically <code>PC + instruction_length</code>).</li>
+<li><strong>Decode:</strong> Identify the opcode, operand registers, and addressing mode.</li>
+<li><strong>Fetch Operands:</strong> Read source values from registers or memory.</li>
+<li><strong>Execute:</strong> Perform the ALU operation, branch target evaluation, or memory transfer.</li>
+<li><strong>Write Back:</strong> Commit the result to the destination register or memory location and update status flags.</li>
+</ul>
+<p><img class="diagram" src="../diagrams/charts/fig-02-01-system-organization.svg" alt="Figure 2.1: Computer System Organization"></p>
+<p><em>Figure 2.1:</em> Computer system organization showing CPU internals, ECC primary memory, I/O controllers, and interconnect buses.</p>
+<h3>2.1.2 Design Principles for Modern Processors</h3>
+<p>Early CISC designs leaned heavily on microcode interpreters to pack rich, multi-step instructions into compact memory footprints. As silicon density grew and compilers matured, architects converged on a set of enduring principles:</p>
+<ul>
+<li><strong>Execute common instructions directly in hardware</strong> without multi-cycle interpretation overhead.</li>
+<li><strong>Maximize instruction issue rate</strong> via pipelining and superscalar parallel execution units.</li>
+<li><strong>Simplify decoding</strong> using regular instruction lengths and register-to-register ALU operations.</li>
+<li><strong>Expose abundant registers</strong> so compilers minimize expensive main-memory traffic.</li>
+<li><strong>Balance pipelines</strong> so every stage completes within the same clock period.</li>
+</ul>
+<h2>2.2 Parallel Execution Organizations</h2>
+<p>Modern systems exploit parallelism at four complementary scales:</p>
+<ul>
+<li><strong>Pipelining</strong> overlaps the stages of consecutive instructions (fetch, decode, execute, memory, write-back), approaching one completed instruction per cycle (CPI $\approx 1$) after pipeline fill.</li>
+<li><strong>Superscalar architectures</strong> replicate pipelines and functional units (multiple integer ALUs, load/store units, floating-point pipelines) so the core fetches, decodes, and executes multiple independent instructions in the same clock cycle.</li>
+<li><strong>Data-parallel SIMD and GPUs</strong> apply a single instruction across wide vectors or hundreds of warp/wavefront threads simultaneously, dominating matrix multiplication, graphics rendering, and scientific simulation.</li>
+<li><strong>Multiprocessors and multicomputers</strong> connect multiple CPU cores either over a <strong>shared physical address space</strong> (symmetric multiprocessors, NUMA nodes) or across <strong>distributed private memories</strong> communicating via explicit message passing (clusters and warehouse-scale datacenters).</li>
+</ul>
+<h2>2.3 Primary Memory, Byte Ordering, and Error-Correcting Codes</h2>
+<h3>2.3.1 Memory Organization and Endianness</h3>
+<p>Primary memory is addressed as an array of fixed-size <strong>bytes</strong> (8 bits) grouped logically into 16-, 32-, or 64-bit <strong>words</strong>. An $n$-bit address bus accesses at most $2^n$ distinct bytes (for instance, 32 bits address 4 GiB, while 48-bit canonical virtual addresses span 256 TiB).</p>
+<p>Multi-byte integers are stored in memory using one of two byte-ordering conventions:</p>
+<ul>
+<li><strong>Big-endian</strong> places the most significant byte (MSB) at the lowest memory address (used in network byte order and classic SPARC/IBM mainframe systems).</li>
+<li><strong>Little-endian</strong> places the least significant byte (LSB) at the lowest memory address (used natively by x86-64, RISC-V, and modern ARM Linux/Windows/macOS environments).</li>
+</ul>
+<p>Consider the 32-bit hexadecimal value <code>0x12345678</code> stored starting at address <code>0x1000</code>:</p>
+<table><thead><tr><th>Address</th><th>Big-Endian Byte</th><th>Little-Endian Byte</th></tr></thead><tbody>
+<tr><td><code>0x1000</code></td><td><code>0x12</code> (MSB)</td><td><code>0x78</code> (LSB)</td></tr>
+<tr><td><code>0x1001</code></td><td><code>0x34</code></td><td><code>0x56</code></td></tr>
+<tr><td><code>0x1002</code></td><td><code>0x56</code></td><td><code>0x34</code></td></tr>
+<tr><td><code>0x1003</code></td><td><code>0x78</code> (LSB)</td><td><code>0x12</code> (MSB)</td></tr>
+</tbody></table>
+<h3>2.3.2 Hamming Error-Correcting Codes (ECC)</h3>
+<p>Alpha particles, cosmic rays, and electrical noise can flip individual bits in DRAM. To detect and correct single-bit errors automatically, server memory uses <strong>Hamming codes</strong>—specifically <strong>SEC-DED</strong> (Single-Error Correction, Double-Error Detection).</p>
+<p>To protect $m$ data bits with $r$ check (parity) bits capable of correcting any 1-bit error across the total codeword of $n = m + r$ bits, the syndrome must uniquely encode all $n$ error positions plus the no-error state:</p>
+<div class="math">m + r + 1 \le 2^r</div>
+<table><thead><tr><th>Data Bits ($m$)</th><th>Check Bits ($r$)</th><th>Total Codeword ($m+r$)</th><th>Parity Overhead</th></tr></thead><tbody>
+<tr><td>8</td><td>4</td><td>12</td><td>50.0%</td></tr>
+<tr><td>16</td><td>5</td><td>21</td><td>31.3%</td></tr>
+<tr><td>32</td><td>6</td><td>38</td><td>18.8%</td></tr>
+<tr><td>64</td><td>7 (+1 overall parity for DED)</td><td>72</td><td>12.5%</td></tr>
+</tbody></table>
+<p>Check bits occupy power-of-two positions (<code>1, 2, 4, 8, ...</code>). Each check bit enforces even (or odd) parity over every codeword position whose binary index has that power-of-two bit set.</p>
+<p><img class="diagram" src="../diagrams/charts/fig-02-02-hamming-ecc.svg" alt="Figure 2.2: Hamming (12,8) Error-Correcting Code Layout"></p>
+<p><em>Figure 2.2:</em> Hamming (12,8) single-error-correcting layout showing parity bit placement and syndrome decoding.</p>
+<p><strong>Worked Example (Even Parity, Hamming (12,8)):</strong> Encode the 8-bit data byte <code>10110101</code> (<code>D1..D8</code>). Place data bits in non-power-of-two slots:</p>
+<pre><code>Pos:   1   2   3   4   5   6   7   8   9  10  11  12
+Label: P1  P2  D1  P4  D2  D3  D4  P8  D5  D6  D7  D8
+Bits:  ?   ?   1   ?   0   1   1   ?   0   1   0   1</code></pre>
+<p>Compute even parity check bits:</p>
+<ul>
+<li><code>P1</code> (1, 3, 5, 7, 9, 11): data bits <code>1, 0, 1, 0, 0</code> → sum is 2 (even) → <code>P1 = 0</code>.</li>
+<li><code>P2</code> (2, 3, 6, 7, 10, 11): data bits <code>1, 1, 1, 1, 0</code> → sum is 4 (even) → <code>P2 = 0</code>.</li>
+<li><code>P4</code> (4, 5, 6, 7, 12): data bits <code>0, 1, 1, 1</code> → sum is 3 (odd) → <code>P4 = 1</code>.</li>
+<li><code>P8</code> (8, 9, 10, 11, 12): data bits <code>0, 1, 0, 1</code> → sum is 2 (even) → <code>P8 = 0</code>.</li>
+</ul>
+<p>Resulting codeword: <code>001101100101</code>. If bit 6 flips in transit, recomputing parity flags <code>P2</code> and <code>P4</code> as invalid, giving syndrome <code>P8 P4 P2 P1 = 0110₂ = 6</code>, pinpointing and flipping bit 6 back cleanly.</p>
+<h2>2.4 Secondary Storage, RAID, and High-Speed I/O Interconnects</h2>
+<h3>2.4.1 Storage Hierarchy and RAID</h3>
+<p>Secondary storage bridges the capacity gap below DRAM. <strong>NVMe SSDs</strong> eliminate legacy rotational seek latency by speaking directly over PCIe lanes to parallel NAND flash channels. To tolerate drive failures and scale throughput, storage arrays deploy <strong>RAID</strong> levels:</p>
+<ul>
+<li><strong>RAID 0 (Striping):</strong> Splits blocks across disks for maximum bandwidth; zero fault tolerance.</li>
+<li><strong>RAID 1 (Mirroring):</strong> Duplicates data identically; survives 1 failure per mirror pair at 50% capacity efficiency.</li>
+<li><strong>RAID 5 (Distributed Parity):</strong> Stripes data plus one parity block across $N$ disks; tolerates 1 disk failure with $(N-1)/N$ usable capacity.</li>
+<li><strong>RAID 6 (Dual Parity):</strong> Adds a second independent parity stripe; tolerates any 2 simultaneous disk failures.</li>
+</ul>
+<h3>2.4.2 PCIe 6.0/7.0 and Compute Express Link (CXL 3.1)</h3>
+<p>Modern server I/O has transitioned from narrow parallel buses to high-speed, point-to-point serial links running <strong>PCIe</strong>:</p>
+<table><thead><tr><th>Generation</th><th>Year</th><th>Lane Rate</th><th>x16 Unidirectional Bandwidth (approx.)</th><th>Key Physical/Link Innovation</th></tr></thead><tbody>
+<tr><td>PCIe 4.0</td><td>2017</td><td>16 GT/s</td><td>~31.5 GB/s</td><td>Tighter channel loss budget, 128b/130b</td></tr>
+<tr><td>PCIe 5.0</td><td>2019</td><td>32 GT/s</td><td>~63 GB/s</td><td>Foundation for CXL 1.0/2.0</td></tr>
+<tr><td>PCIe 6.0</td><td>2022</td><td>64 GT/s</td><td>~121 GB/s</td><td>PAM4 signaling, 256-byte FLIT mode, FEC, L0p</td></tr>
+<tr><td>PCIe 7.0</td><td>2025</td><td>128 GT/s</td><td>~242 GB/s</td><td>Doubled PAM4 frequency for AI/800G fabrics</td></tr>
+</tbody></table>
+<p>Built directly atop the PCIe physical layer, <strong>Compute Express Link (CXL)</strong> provides cache-coherent load/store communication between CPUs, memory expanders, and accelerators. CXL 3.0–3.2 (over PCIe 6.0 at 64 GT/s) introduces multi-tier switching, <strong>memory pooling</strong>, and coherent host-to-host memory sharing across racks.</p>
+<h2>2.5 Character Encodings: ASCII and UTF-8</h2>
+<p>Text is represented numerically via standardized character tables. <strong>7-bit ASCII</strong> encodes 128 basic Latin characters, digits, and control codes (<code>&#x27;A&#x27; = 0x41</code>, <code>&#x27;0&#x27; = 0x30</code>). To support global scripts while keeping ASCII backward compatibility, <strong>UTF-8</strong> encodes Unicode code points in 1 to 4 bytes: single-byte <code>0xxxxxxx</code> values map directly to ASCII, while multi-byte sequences prefix leading bytes with the byte count (<code>110xxxxx</code>, <code>1110xxxx</code>, <code>11110xxx</code>) and continuation bytes with <code>10xxxxxx</code>.</p>
+<h2>Review Questions</h2>
+<ul>
+<li>Trace the six steps of the fetch-decode-execute cycle and identify which registers change during a branch instruction.</li>
+<li>Store the 32-bit word <code>0xCAFEBABE</code> starting at address <code>0x2000</code> in both big-endian and little-endian byte orders.</li>
+<li>Determine the minimum number of check bits required for a Hamming SEC code protecting a 12-bit data word. Encode <code>10011010</code> using even parity Hamming (12,8).</li>
+<li>Explain why PCIe 6.0 adopted PAM4 signaling and fixed 256-byte FLITs with forward error correction instead of retaining NRZ encoding.</li>
+<li>What problem does CXL memory pooling solve in modern cloud servers compared with traditional DDR5-only NUMA nodes?</li>
+</ul></main>
+<script>
+let IDX = [];
+fetch('../search-index.json').then(r=>r.json()).then(d=>IDX=d).catch(()=>{});
+function runSearch(q){
+  const el = document.getElementById('search-results');
+  q = (q||'').trim().toLowerCase();
+  if(!q){ el.innerHTML=''; return; }
+  const hits = IDX.filter(x => x.title.toLowerCase().includes(q) || x.body.toLowerCase().includes(q)).slice(0,6);
+  el.innerHTML = hits.map(h => `<a href="../${h.url}" style="background:#1e3a5f;margin:2px 0;">${h.title}</a>`).join('');
+}
+</script>
+</body></html>

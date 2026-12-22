@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 1: Multilevel Machines and Computing Evolution — Computer Architecture</title>
+<link rel="stylesheet" href="../style.css"></head>
+<body>
+<nav><input id="search" placeholder="Search chapters & labs..." oninput="runSearch(this.value)">
+<div id="search-results"></div>
+<h2>Course &amp; Overview</h2>
+<a href="../index.html">Home</a>
+<a href="../preface.html">Preface</a>
+<a href="../syllabus-mapping.html">16-Week Syllabus Mapping</a>
+<h2>Chapters</h2>
+<a href="../chapters/01-multilevel-machines-and-evolution.html">1. Multilevel Machines And Evolution</a>
+<a href="../chapters/02-computer-systems-organization.html">2. Computer Systems Organization</a>
+<a href="../chapters/03-number-systems-and-floating-point.html">3. Number Systems And Floating Point</a>
+<a href="../chapters/04-digital-logic-level.html">4. Digital Logic Level</a>
+<a href="../chapters/05-microarchitecture-level.html">5. Microarchitecture Level</a>
+<a href="../chapters/06-instruction-set-architecture.html">6. Instruction Set Architecture</a>
+<a href="../chapters/07-operating-system-machine-level.html">7. Operating System Machine Level</a>
+<a href="../chapters/08-assembly-language-level.html">8. Assembly Language Level</a>
+<a href="../chapters/09-parallel-computer-architectures.html">9. Parallel Computer Architectures</a>
+<a href="../chapters/10-performance-analysis-and-modern-frontiers.html">10. Performance Analysis And Modern Frontiers</a>
+<h2>Hands-On Lab Manual</h2>
+<a href="../labs/week-01-lab.html">Week 1 Lab</a>
+<a href="../labs/week-02-lab.html">Week 2 Lab</a>
+<a href="../labs/week-03-lab.html">Week 3 Lab</a>
+<a href="../labs/week-04-lab.html">Week 4 Lab</a>
+<a href="../labs/week-05-lab.html">Week 5 Lab</a>
+<a href="../labs/week-06-lab.html">Week 6 Lab</a>
+<a href="../labs/week-07-lab.html">Week 7 Lab</a>
+<a href="../labs/week-09-lab.html">Week 9 Lab</a>
+<a href="../labs/week-10-lab.html">Week 10 Lab</a>
+<a href="../labs/week-11-lab.html">Week 11 Lab</a>
+<a href="../labs/week-12-lab.html">Week 12 Lab</a>
+<a href="../labs/week-13-lab.html">Week 13 Lab</a>
+<a href="../labs/week-14-lab.html">Week 14 Lab</a>
+<a href="../labs/week-15-lab.html">Week 15 Lab</a>
+<h2>Reference</h2>
+<a href="../appendices/appendix-a-lc3-reference.html">Appendix A Lc3 Reference</a>
+<a href="../appendices/appendix-b-logisim-and-toolchain.html">Appendix B Logisim And Toolchain</a>
+<a href="../appendices/appendix-c-boolean-identities-and-ieee754.html">Appendix C Boolean Identities And Ieee754</a>
+<a href="../glossary.html">Glossary</a>
+<a href="../references.html">References</a></nav>
+<main><h1>Chapter 1: Multilevel Machines and Computing Evolution</h1>
+<h2>Learning Objectives</h2>
+<p>After completing this chapter, you will be able to:</p>
+<ul>
+<li>Explain how a modern computer bridges the semantic gap between high-level software and digital logic through a six-level abstraction hierarchy.</li>
+<li>Distinguish between translation (compilers and assemblers) and interpretation (microprograms and operating systems) across machine levels.</li>
+<li>Trace the architectural lineage from the IAS von Neumann machine, PDP-8 Omnibus, and IBM System/360 to contemporary x86-64, ARMv9, and RISC-V processors.</li>
+<li>Analyze why single-core clock scaling stalled after Dennard scaling ended and how multicore, domain-specific accelerators, and chiplets sustain performance growth.</li>
+<li>Apply standard SI binary and decimal metric prefixes accurately when quantifying frequency, latency, bandwidth, and storage capacity.</li>
+</ul>
+<h2>1.1 Languages, Levels, and Virtual Machines</h2>
+<p>A digital computer is a machine that executes a sequence of simple instructions—adding integers, testing whether a value is zero, and moving data between memory and registers. Because expressing complex algorithms directly in binary machine opcodes is error-prone and labor-intensive, computer engineers stack a series of virtual machines on top of the physical hardware. Each layer defines a cleaner language and execution model for the layer above it while hiding lower-level timing, voltage, and wiring details.</p>
+<p>Two mechanisms connect adjacent levels:</p>
+<ul>
+<li><strong>Translation</strong> converts an entire program written in level $n$ language into an equivalent program in level $n-1$ language before execution begins. Compilers and assemblers perform translation.</li>
+<li><strong>Interpretation</strong> executes each instruction in level $n$ directly by running a small sequence of instructions at level $n-1$, called an interpreter, without producing a separate standalone translated binary beforehand.</li>
+</ul>
+<p>In practice, contemporary systems blend both techniques. A high-level language such as C or Rust is compiled to assembly, assembled into machine code, and executed directly by hardware pipelines or micro-operation decoders, while privileged operations are trapped and interpreted by the operating system kernel.</p>
+<p><img class="diagram" src="../diagrams/charts/fig-01-01-six-level-machine.svg" alt="Figure 1.1: The Six-Level Computer Machine"></p>
+<p><em>Figure 1.1:</em> Six-level computer organization hierarchy from problem-oriented languages down to digital logic gates.</p>
+<h2>1.2 Contemporary Multilevel Machines</h2>
+<h3>1.2.1 Levels 0 Through 5</h3>
+<p>Modern general-purpose computers organize functionality across six canonical levels, illustrated in Figure 1.1:</p>
+<ul>
+<li><strong>Level 0 — Digital Logic Level:</strong> Physical silicon circuits built from CMOS transistors forming logic gates (<code>AND</code>, <code>OR</code>, <code>NOT</code>, <code>NAND</code>), combinational blocks, flip-flops, and SRAM/DRAM storage arrays.</li>
+<li><strong>Level 1 — Microarchitecture Level:</strong> The concrete hardware organization of the processor, including registers, ALUs, datapaths, pipelines, branch predictors, and caches. On a microprogrammed machine, a small interpreter controls the datapath; on a modern hardwired core, control logic executes instructions directly.</li>
+<li><strong>Level 2 — Instruction Set Architecture (ISA) Level:</strong> The formal hardware-software contract specifying machine instructions, register sets, data types, addressing modes, and exception semantics. Two different microarchitectures can implement the same ISA with vastly different performance and power envelopes.</li>
+<li><strong>Level 3 — Operating System Machine (OSM) Level:</strong> A hybrid level where most instructions pass directly to Level 2 hardware, while virtual memory management, process scheduling, protection boundaries, file I/O, and traps are executed by the operating system kernel.</li>
+<li><strong>Level 4 — Assembly Language Level:</strong> A symbolic, human-readable notation corresponding roughly one-to-one with Level 2 instructions, enriched with labels, pseudoinstructions, and macros, translated by an assembler.</li>
+<li><strong>Level 5 — Problem-Oriented Language Level:</strong> High-level languages such as C, C++, Rust, Java, and Python, translated by compilers or executed by bytecode virtual machines.</li>
+</ul>
+<h3>1.2.2 Hardware-Software Equivalence and Migration</h3>
+<p>A foundational insight of computer architecture is that <strong>hardware and software are logically equivalent</strong>. Any operation performed by software can be wired into hardware for lower latency and higher throughput, and any operation performed by hardware can be simulated in software for lower cost and greater flexibility. Historical designs repeatedly migrated capabilities between layers: integer multiplication and IEEE 754 floating-point moved from software subroutines into microcode and then into dedicated pipelined hardware units, while modern RISC designs keep uncommon operations in software or microcode traps so the common path stays fast and compact.</p>
+<h2>1.3 Evolution of Digital Computers</h2>
+<h3>1.3.1 Milestones and the von Neumann Machine</h3>
+<p>Computer evolution spans distinct technological generations, moving from mechanical relays (1642–1945) and vacuum tubes (1945–1955) to discrete transistors (1955–1965), integrated circuits (1965–1980), very-large-scale integration (VLSI, 1980–2005), and multicore/chiplet architectures (2005–present).</p>
+<p>The <strong>stored-program computer</strong>, popularized by the IAS machine associated with John von Neumann, established the structural blueprint still used by modern CPUs: a single unified main memory holds both instructions and data, a Program Counter (PC) tracks the next instruction, an Instruction Register (IR) holds the active opcode, and a central control loop performs fetch, decode, and execute.</p>
+<p>Two subsequent milestones shaped modern system engineering:</p>
+<ul>
+<li><strong>DEC PDP-8 (1965):</strong> Introduced the <strong>Omnibus</strong>, a single shared backplane bus linking CPU, memory, and peripherals to dramatically reduce minicomputer cost and simplify peripheral expansion.</li>
+<li><strong>IBM System/360 (1964):</strong> Separated the <strong>architecture</strong> (ISA contract visible to programmers) from the <strong>implementation</strong> (microarchitecture cost/speed point). By using microprogramming across a family of compatible models, IBM allowed customers to upgrade hardware without rewriting software.</li>
+</ul>
+<h3>1.3.2 Scaling Laws and the Post-Dennard Era</h3>
+<p>For decades, <strong>Moore&#x27;s Law</strong> described the empirical doubling of transistor density on integrated circuits roughly every 18 to 24 months. Until the mid-2000s, <strong>Dennard scaling</strong> complemented Moore&#x27;s Law: as transistors shrank, threshold voltage and capacitance dropped proportionally so power density stayed roughly constant, allowing clock speeds to climb from megahertz to nearly 4 GHz.</p>
+<p>When leakage current and oxide thickness halted Dennard scaling around 2005, continuing to crank up clock frequency exceeded thermal design power (TDP) envelopes. Architects pivoted along three axes: multicore parallelism, wider vector/matrix engines (SIMD and Tensor Cores), and <strong>advanced packaging with chiplets</strong> to bypass lithography reticle limits (~858 mm² per exposure).</p>
+<p><img class="diagram" src="../diagrams/charts/fig-01-02-evolution-moores-law.svg" alt="Figure 1.2: Computer Generations and Scaling Limits"></p>
+<p><em>Figure 1.2:</em> Generations of computer hardware and the divergence between transistor scaling and single-core clock frequency.</p>
+<h2>1.4 The Modern Processor Spectrum</h2>
+<table><thead><tr><th>Architecture Family</th><th>ISA Style</th><th>Dominant Segment</th><th>Signature Characteristics</th></tr></thead><tbody>
+<tr><td><strong>x86-64</strong> (Intel / AMD)</td><td>CISC (internally µop RISC)</td><td>Desktops, workstations, cloud servers</td><td>Variable 1–15 byte encoding, deep legacy compatibility, AVX-512 SIMD</td></tr>
+<tr><td><strong>ARMv9-A</strong> (Apple / Qualcomm / AWS)</td><td>Load-store RISC</td><td>Mobile, laptops, cloud CPUs</td><td>Fixed 32-bit encoding, high perf/watt, SVE2 vector, confidential compute</td></tr>
+<tr><td><strong>RISC-V (RVA23)</strong></td><td>Open, modular RISC</td><td>Embedded, AI accelerators, Linux servers</td><td>Royalty-free ISO/IEC 26791 standard; RVA23 mandates Vector (<code>V</code>) and Hypervisor (<code>H</code>)</td></tr>
+<tr><td><strong>AVR / Cortex-M</strong></td><td>Microcontroller (MCU)</td><td>IoT, automotive, appliances</td><td>On-chip SRAM/Flash, timers, PWM, ADC, deterministic interrupt latency</td></tr>
+</tbody></table>
+<h2>1.5 Units, Prefixes, and Quantitative Discipline</h2>
+<p>Precision with units prevents costly estimation errors. <strong>Decimal SI prefixes</strong> (powers of $10^3$) govern clock frequencies (<code>Hz</code>, <code>MHz</code>, <code>GHz</code>), latencies (<code>ns</code>, <code>µs</code>, <code>ms</code>), and link bandwidths (<code>Gbps</code>, <code>GB/s</code>). <strong>IEC binary prefixes</strong> (powers of $2^{10}$) govern memory capacities (<code>KiB</code> = $1{,}024$ bytes, <code>MiB</code> = $2^{20}$ bytes, <code>GiB</code> = $2^{30}$ bytes).</p>
+<p>For example, a 4.0 GHz processor completes one clock cycle every:</p>
+<div class="math">T_{\text{clk}} = \frac{1}{4.0 \times 10^9\text{ Hz}} = 0.25\text{ ns} = 250\text{ ps}</div>
+<p>During that 250 ps tick, electromagnetic signals traverse only a few centimeters across copper PCB traces—a physical limit that drives modern cache hierarchies and 2.5D chiplet packaging.</p>
+<h2>Review Questions</h2>
+<ul>
+<li>Explain the difference between translation and interpretation. Why does the Operating System Machine level typically employ partial interpretation rather than full translation?</li>
+<li>How did the IBM System/360 decouple instruction set architecture from microarchitecture, and why does that separation still matter for modern x86-64 and ARM vendors?</li>
+<li>Why did single-core clock frequencies plateau around 2005 even though transistor counts per package continued to double?</li>
+<li>Calculate the clock cycle period (in picoseconds) of a 5.2 GHz processor and estimate how many cycles a 65 ns DRAM main memory access consumes.</li>
+<li>What strategic advantage does the open RISC-V RVA23 application profile provide compared with proprietary ISAs?</li>
+</ul></main>
+<script>
+let IDX = [];
+fetch('../search-index.json').then(r=>r.json()).then(d=>IDX=d).catch(()=>{});
+function runSearch(q){
+  const el = document.getElementById('search-results');
+  q = (q||'').trim().toLowerCase();
+  if(!q){ el.innerHTML=''; return; }
+  const hits = IDX.filter(x => x.title.toLowerCase().includes(q) || x.body.toLowerCase().includes(q)).slice(0,6);
+  el.innerHTML = hits.map(h => `<a href="../${h.url}" style="background:#1e3a5f;margin:2px 0;">${h.title}</a>`).join('');
+}
+</script>
+</body></html>

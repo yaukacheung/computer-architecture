@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Appendix C: Boolean Identities and IEEE 754 Reference — Computer Architecture</title>
+<link rel="stylesheet" href="../style.css"></head>
+<body>
+<nav><input id="search" placeholder="Search chapters & labs..." oninput="runSearch(this.value)">
+<div id="search-results"></div>
+<h2>Course &amp; Overview</h2>
+<a href="../index.html">Home</a>
+<a href="../preface.html">Preface</a>
+<a href="../syllabus-mapping.html">16-Week Syllabus Mapping</a>
+<h2>Chapters</h2>
+<a href="../chapters/01-multilevel-machines-and-evolution.html">1. Multilevel Machines And Evolution</a>
+<a href="../chapters/02-computer-systems-organization.html">2. Computer Systems Organization</a>
+<a href="../chapters/03-number-systems-and-floating-point.html">3. Number Systems And Floating Point</a>
+<a href="../chapters/04-digital-logic-level.html">4. Digital Logic Level</a>
+<a href="../chapters/05-microarchitecture-level.html">5. Microarchitecture Level</a>
+<a href="../chapters/06-instruction-set-architecture.html">6. Instruction Set Architecture</a>
+<a href="../chapters/07-operating-system-machine-level.html">7. Operating System Machine Level</a>
+<a href="../chapters/08-assembly-language-level.html">8. Assembly Language Level</a>
+<a href="../chapters/09-parallel-computer-architectures.html">9. Parallel Computer Architectures</a>
+<a href="../chapters/10-performance-analysis-and-modern-frontiers.html">10. Performance Analysis And Modern Frontiers</a>
+<h2>Hands-On Lab Manual</h2>
+<a href="../labs/week-01-lab.html">Week 1 Lab</a>
+<a href="../labs/week-02-lab.html">Week 2 Lab</a>
+<a href="../labs/week-03-lab.html">Week 3 Lab</a>
+<a href="../labs/week-04-lab.html">Week 4 Lab</a>
+<a href="../labs/week-05-lab.html">Week 5 Lab</a>
+<a href="../labs/week-06-lab.html">Week 6 Lab</a>
+<a href="../labs/week-07-lab.html">Week 7 Lab</a>
+<a href="../labs/week-09-lab.html">Week 9 Lab</a>
+<a href="../labs/week-10-lab.html">Week 10 Lab</a>
+<a href="../labs/week-11-lab.html">Week 11 Lab</a>
+<a href="../labs/week-12-lab.html">Week 12 Lab</a>
+<a href="../labs/week-13-lab.html">Week 13 Lab</a>
+<a href="../labs/week-14-lab.html">Week 14 Lab</a>
+<a href="../labs/week-15-lab.html">Week 15 Lab</a>
+<h2>Reference</h2>
+<a href="../appendices/appendix-a-lc3-reference.html">Appendix A Lc3 Reference</a>
+<a href="../appendices/appendix-b-logisim-and-toolchain.html">Appendix B Logisim And Toolchain</a>
+<a href="../appendices/appendix-c-boolean-identities-and-ieee754.html">Appendix C Boolean Identities And Ieee754</a>
+<a href="../glossary.html">Glossary</a>
+<a href="../references.html">References</a></nav>
+<main><h1>Appendix C: Boolean Identities and IEEE 754 Reference</h1>
+<h2>C.1 Essential Boolean Identities</h2>
+<table><thead><tr><th>Law</th><th>Dual Form 1</th><th>Dual Form 2</th></tr></thead><tbody>
+<tr><td>Identity</td><td>$A + 0 = A$</td><td>$A \cdot 1 = A$</td></tr>
+<tr><td>Null / Dominance</td><td>$A + 1 = 1$</td><td>$A \cdot 0 = 0$</td></tr>
+<tr><td>Idempotent</td><td>$A + A = A$</td><td>$A \cdot A = A$</td></tr>
+<tr><td>Complement</td><td>$A + \bar{A} = 1$</td><td>$A \cdot \bar{A} = 0$</td></tr>
+<tr><td>Distributive</td><td>$A(B + C) = AB + AC$</td><td>$A + BC = (A + B)(A + C)$</td></tr>
+<tr><td>Absorption</td><td>$A + AB = A$</td><td>$A(A + B) = A$</td></tr>
+<tr><td>De Morgan</td><td>$\overline{A + B} = \bar{A} \cdot \bar{B}$</td><td>$\overline{A \cdot B} = \bar{A} + \bar{B}$</td></tr>
+</tbody></table>
+<h2>C.2 Floating-Point Format Summary</h2>
+<table><thead><tr><th>Format</th><th>Total Bits</th><th>Sign</th><th>Exponent (Bias)</th><th>Significand Bits</th><th>Approximate Dynamic Range</th></tr></thead><tbody>
+<tr><td><code>FP4</code> (<code>E2M1</code>)</td><td>4</td><td>1</td><td>2 (1)</td><td>1</td><td>Sub-unit to 6.0</td></tr>
+<tr><td><code>FP8</code> (<code>E4M3</code>)</td><td>8</td><td>1</td><td>4 (7)</td><td>3</td><td>$\approx 2^{-9}$ to 448</td></tr>
+<tr><td><code>FP16</code></td><td>16</td><td>1</td><td>5 (15)</td><td>10</td><td>$\approx 6 \times 10^{-5}$ to $65{,}504$</td></tr>
+<tr><td><code>BF16</code></td><td>16</td><td>1</td><td>8 (127)</td><td>7</td><td>$\approx 10^{-38}$ to $3.4 \times 10^{38}$</td></tr>
+<tr><td><code>binary32</code></td><td>32</td><td>1</td><td>8 (127)</td><td>23</td><td>$\approx 1.2 \times 10^{-38}$ to $3.4 \times 10^{38}$</td></tr>
+<tr><td><code>binary64</code></td><td>64</td><td>1</td><td>11 (1023)</td><td>52</td><td>$\approx 2.2 \times 10^{-308}$ to $1.8 \times 10^{308}$</td></tr>
+</tbody></table></main>
+<script>
+let IDX = [];
+fetch('../search-index.json').then(r=>r.json()).then(d=>IDX=d).catch(()=>{});
+function runSearch(q){
+  const el = document.getElementById('search-results');
+  q = (q||'').trim().toLowerCase();
+  if(!q){ el.innerHTML=''; return; }
+  const hits = IDX.filter(x => x.title.toLowerCase().includes(q) || x.body.toLowerCase().includes(q)).slice(0,6);
+  el.innerHTML = hits.map(h => `<a href="../${h.url}" style="background:#1e3a5f;margin:2px 0;">${h.title}</a>`).join('');
+}
+</script>
+</body></html>

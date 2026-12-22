@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glossary — Computer Architecture</title>
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<nav><input id="search" placeholder="Search chapters & labs..." oninput="runSearch(this.value)">
+<div id="search-results"></div>
+<h2>Course &amp; Overview</h2>
+<a href="index.html">Home</a>
+<a href="preface.html">Preface</a>
+<a href="syllabus-mapping.html">16-Week Syllabus Mapping</a>
+<h2>Chapters</h2>
+<a href="chapters/01-multilevel-machines-and-evolution.html">1. Multilevel Machines And Evolution</a>
+<a href="chapters/02-computer-systems-organization.html">2. Computer Systems Organization</a>
+<a href="chapters/03-number-systems-and-floating-point.html">3. Number Systems And Floating Point</a>
+<a href="chapters/04-digital-logic-level.html">4. Digital Logic Level</a>
+<a href="chapters/05-microarchitecture-level.html">5. Microarchitecture Level</a>
+<a href="chapters/06-instruction-set-architecture.html">6. Instruction Set Architecture</a>
+<a href="chapters/07-operating-system-machine-level.html">7. Operating System Machine Level</a>
+<a href="chapters/08-assembly-language-level.html">8. Assembly Language Level</a>
+<a href="chapters/09-parallel-computer-architectures.html">9. Parallel Computer Architectures</a>
+<a href="chapters/10-performance-analysis-and-modern-frontiers.html">10. Performance Analysis And Modern Frontiers</a>
+<h2>Hands-On Lab Manual</h2>
+<a href="labs/week-01-lab.html">Week 1 Lab</a>
+<a href="labs/week-02-lab.html">Week 2 Lab</a>
+<a href="labs/week-03-lab.html">Week 3 Lab</a>
+<a href="labs/week-04-lab.html">Week 4 Lab</a>
+<a href="labs/week-05-lab.html">Week 5 Lab</a>
+<a href="labs/week-06-lab.html">Week 6 Lab</a>
+<a href="labs/week-07-lab.html">Week 7 Lab</a>
+<a href="labs/week-09-lab.html">Week 9 Lab</a>
+<a href="labs/week-10-lab.html">Week 10 Lab</a>
+<a href="labs/week-11-lab.html">Week 11 Lab</a>
+<a href="labs/week-12-lab.html">Week 12 Lab</a>
+<a href="labs/week-13-lab.html">Week 13 Lab</a>
+<a href="labs/week-14-lab.html">Week 14 Lab</a>
+<a href="labs/week-15-lab.html">Week 15 Lab</a>
+<h2>Reference</h2>
+<a href="appendices/appendix-a-lc3-reference.html">Appendix A Lc3 Reference</a>
+<a href="appendices/appendix-b-logisim-and-toolchain.html">Appendix B Logisim And Toolchain</a>
+<a href="appendices/appendix-c-boolean-identities-and-ieee754.html">Appendix C Boolean Identities And Ieee754</a>
+<a href="glossary.html">Glossary</a>
+<a href="references.html">References</a></nav>
+<main><h1>Glossary</h1>
+<ul>
+<li><strong>ALU (Arithmetic Logic Unit):</strong> Combinational circuit inside a CPU executing integer arithmetic and bitwise logic operations.</li>
+<li><strong>AMAT (Average Memory Access Time):</strong> $\text{HitTime} + \text{MissRate} \times \text{MissPenalty}$, extended recursively across cache levels.</li>
+<li><strong>ASID / PCID:</strong> Address Space Identifier (ARM) / Process-Context Identifier (x86-64) tagging TLB entries to avoid full flushes on context switches.</li>
+<li><strong>ASLR (Address Space Layout Randomization):</strong> OS defense randomizing virtual base addresses of stack, heap, executable, and shared libraries.</li>
+<li><strong>BF16 (Bfloat16):</strong> 16-bit floating-point format retaining FP32&#x27;s 8-bit exponent with a 7-bit fraction for deep learning training and inference.</li>
+<li><strong>Chiplet:</strong> Modular silicon die co-packaged with other dies via 2.5D/3D interconnects to bypass lithography reticle limits and improve yield.</li>
+<li><strong>CPI (Cycles Per Instruction):</strong> Average number of clock cycles required to execute one machine instruction.</li>
+<li><strong>CXL (Compute Express Link):</strong> Cache-coherent interconnect layered atop PCIe physical channels for memory expansion, pooling, and accelerators.</li>
+<li><strong>Dennard Scaling:</strong> Historical trend (ended ~2005) where shrinking transistor dimensions kept power density constant, enabling steady frequency growth.</li>
+<li><strong>DRAM / SRAM:</strong> Dynamic RAM (1T1C, requires refresh, high density) vs. Static RAM (6T, fast, no refresh, used in caches).</li>
+<li><strong>Endianness:</strong> Byte ordering for multi-byte values in memory (big-endian: MSB at lowest address; little-endian: LSB at lowest address).</li>
+<li><strong>FLIT (Flow Control Unit):</strong> Fixed-size 256-byte transfer frame used in PCIe 6.0 and 7.0 with lightweight forward error correction.</li>
+<li><strong>GOT / PLT:</strong> Global Offset Table and Procedure Linkage Table enabling dynamic symbol resolution in position-independent shared libraries.</li>
+<li><strong>Hamming Code:</strong> Linear error-correcting code inserting parity bits at power-of-two positions to localize and flip single-bit errors via syndrome decoding.</li>
+<li><strong>HBM3E / HBM4:</strong> High-Bandwidth Memory using 3D-stacked DRAM dies connected with Through-Silicon Vias adjacent to compute chiplets.</li>
+<li><strong>ILC (Instruction Location Counter):</strong> Assembler counter tracking the byte or word address assigned to each statement during Pass 1.</li>
+<li><strong>ISA (Instruction Set Architecture):</strong> Formal contract between software and hardware specifying opcodes, registers, data types, and exceptions.</li>
+<li><strong>K-Map (Karnaugh Map):</strong> Gray-code grid minimizing 2–4 variable Boolean truth tables into minimal sum-of-products logic.</li>
+<li><strong>LC-3:</strong> Educational 16-bit load-store ISA featuring registers <code>R0</code>–<code>R7</code>, condition codes <code>N/Z/P</code>, and memory-mapped I/O.</li>
+<li><strong>MESI:</strong> Four-state snooping cache coherence protocol (<code>Modified</code>, <code>Exclusive</code>, <code>Shared</code>, <code>Invalid</code>).</li>
+<li><strong>Mic-1:</strong> Classic microprogrammed reference datapath executing stack-based IJVM instructions from a 36-bit control store.</li>
+<li><strong>MMU (Memory Management Unit):</strong> Hardware translating virtual addresses to physical addresses and enforcing page protection bits.</li>
+<li><strong>NUMA (Non-Uniform Memory Access):</strong> Shared-memory multiprocessor topology where local DRAM access latency is lower than remote socket DRAM latency.</li>
+<li><strong>PAM4:</strong> Four-level Pulse Amplitude Modulation carrying 2 bits per symbol, adopted in PCIe 6.0 (64 GT/s) and 7.0 (128 GT/s).</li>
+<li><strong>PIC / PIE:</strong> Position-Independent Code / Executable using PC-relative addressing so code runs at arbitrary virtual base addresses.</li>
+<li><strong>Roofline Model:</strong> Visual performance bound plotting $\min(\text{Peak Compute}, \text{Arithmetic Intensity} \times \text{Memory Bandwidth})$.</li>
+<li><strong>RVA23:</strong> Ratified 64-bit RISC-V application processor profile mandating Vector (<code>V</code>), Hypervisor (<code>H</code>), and vector cryptography extensions.</li>
+<li><strong>TLB (Translation Lookaside Buffer):</strong> Fast associative cache mapping Virtual Page Numbers (VPN) directly to Physical Page Numbers (PPN).</li>
+<li><strong>Transient Execution:</strong> Speculative instruction execution later squashed due to misprediction or fault, yet observable via microarchitectural side channels.</li>
+<li><strong>UCIe 3.0:</strong> Universal Chiplet Interconnect Express 3.0 (August 2025), an open die-to-die specification scaling up to 48 and 64 GT/s.</li>
+</ul></main>
+<script>
+let IDX = [];
+fetch('search-index.json').then(r=>r.json()).then(d=>IDX=d).catch(()=>{});
+function runSearch(q){
+  const el = document.getElementById('search-results');
+  q = (q||'').trim().toLowerCase();
+  if(!q){ el.innerHTML=''; return; }
+  const hits = IDX.filter(x => x.title.toLowerCase().includes(q) || x.body.toLowerCase().includes(q)).slice(0,6);
+  el.innerHTML = hits.map(h => `<a href="${h.url}" style="background:#1e3a5f;margin:2px 0;">${h.title}</a>`).join('');
+}
+</script>
+</body></html>

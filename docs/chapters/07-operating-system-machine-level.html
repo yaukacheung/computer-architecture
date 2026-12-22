@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 7: The Operating System Machine Level — Computer Architecture</title>
+<link rel="stylesheet" href="../style.css"></head>
+<body>
+<nav><input id="search" placeholder="Search chapters & labs..." oninput="runSearch(this.value)">
+<div id="search-results"></div>
+<h2>Course &amp; Overview</h2>
+<a href="../index.html">Home</a>
+<a href="../preface.html">Preface</a>
+<a href="../syllabus-mapping.html">16-Week Syllabus Mapping</a>
+<h2>Chapters</h2>
+<a href="../chapters/01-multilevel-machines-and-evolution.html">1. Multilevel Machines And Evolution</a>
+<a href="../chapters/02-computer-systems-organization.html">2. Computer Systems Organization</a>
+<a href="../chapters/03-number-systems-and-floating-point.html">3. Number Systems And Floating Point</a>
+<a href="../chapters/04-digital-logic-level.html">4. Digital Logic Level</a>
+<a href="../chapters/05-microarchitecture-level.html">5. Microarchitecture Level</a>
+<a href="../chapters/06-instruction-set-architecture.html">6. Instruction Set Architecture</a>
+<a href="../chapters/07-operating-system-machine-level.html">7. Operating System Machine Level</a>
+<a href="../chapters/08-assembly-language-level.html">8. Assembly Language Level</a>
+<a href="../chapters/09-parallel-computer-architectures.html">9. Parallel Computer Architectures</a>
+<a href="../chapters/10-performance-analysis-and-modern-frontiers.html">10. Performance Analysis And Modern Frontiers</a>
+<h2>Hands-On Lab Manual</h2>
+<a href="../labs/week-01-lab.html">Week 1 Lab</a>
+<a href="../labs/week-02-lab.html">Week 2 Lab</a>
+<a href="../labs/week-03-lab.html">Week 3 Lab</a>
+<a href="../labs/week-04-lab.html">Week 4 Lab</a>
+<a href="../labs/week-05-lab.html">Week 5 Lab</a>
+<a href="../labs/week-06-lab.html">Week 6 Lab</a>
+<a href="../labs/week-07-lab.html">Week 7 Lab</a>
+<a href="../labs/week-09-lab.html">Week 9 Lab</a>
+<a href="../labs/week-10-lab.html">Week 10 Lab</a>
+<a href="../labs/week-11-lab.html">Week 11 Lab</a>
+<a href="../labs/week-12-lab.html">Week 12 Lab</a>
+<a href="../labs/week-13-lab.html">Week 13 Lab</a>
+<a href="../labs/week-14-lab.html">Week 14 Lab</a>
+<a href="../labs/week-15-lab.html">Week 15 Lab</a>
+<h2>Reference</h2>
+<a href="../appendices/appendix-a-lc3-reference.html">Appendix A Lc3 Reference</a>
+<a href="../appendices/appendix-b-logisim-and-toolchain.html">Appendix B Logisim And Toolchain</a>
+<a href="../appendices/appendix-c-boolean-identities-and-ieee754.html">Appendix C Boolean Identities And Ieee754</a>
+<a href="../glossary.html">Glossary</a>
+<a href="../references.html">References</a></nav>
+<main><h1>Chapter 7: The Operating System Machine Level</h1>
+<h2>Learning Objectives</h2>
+<p>After completing this chapter, you will be able to:</p>
+<ul>
+<li>Trace virtual-to-physical address translation using single-level and multi-level page tables alongside a Translation Lookaside Buffer (TLB).</li>
+<li>Compare page replacement policies (OPT/Belady, LRU, Clock, Working-Set) and identify Belady&#x27;s anomaly and thrashing conditions.</li>
+<li>Contrast paging (fixed frames, internal fragmentation) with segmentation (variable logical blocks, external fragmentation).</li>
+<li>Explain real-world address translation on x86-64 (Core i7 4-level/5-level paging) and ARM (OMAP4430/ARMv9), plus hardware-assisted virtualization (EPT/NPT).</li>
+<li>Describe OS-level I/O control, traps, process synchronization primitives, and hardware memory protection rings.</li>
+</ul>
+<h2>7.1 Virtual Memory and Paging</h2>
+<p>At the <strong>Operating System Machine (OSM) level</strong> (Level 3), programs execute inside isolated <strong>virtual address spaces</strong> decoupled from physical DRAM capacity.</p>
+<p><strong>Paging</strong> partitions virtual memory into fixed-size <strong>pages</strong> (commonly 4 KiB, with optional 2 MiB or 1 GiB huge pages) and physical RAM into identically sized <strong>page frames</strong>. Each virtual address splits into a <strong>Virtual Page Number (VPN)</strong> and a <strong>Page Offset</strong>. The Memory Management Unit (<strong>MMU</strong>) maps <code>VPN → PPN</code> (Physical Page Number) using per-process <strong>page tables</strong>, while the offset passes straight through unchanged.</p>
+<p><img class="diagram" src="../diagrams/charts/fig-07-01-virtual-memory-tlb.svg" alt="Figure 7.1: Virtual Memory Translation and TLB"></p>
+<p><em>Figure 7.1:</em> Four-level virtual-to-physical address translation with TLB lookup, page table walk, and page fault path.</p>
+<h3>7.1.1 Demand Paging, TLBs, and Page Faults</h3>
+<p>Loading an entire multi-gigabyte binary before starting execution wastes time and RAM. Under <strong>demand paging</strong>, pages enter physical frames only when first referenced. When a process touches an unmapped page (<code>Present = 0</code>), hardware raises a <strong>page fault</strong> trap:</p>
+<ul>
+<li>Save faulting process registers and faulting virtual address (<code>CR2</code> on x86-64).</li>
+<li>Kernel locates the page on disk/NVMe (or allocates a zeroed anonymous frame).</li>
+<li>If RAM is full, select a victim frame using a replacement policy (writing it back if <code>Dirty = 1</code>).</li>
+<li>Issue DMA read into the frame, update the Page Table Entry (<code>Present = 1</code>, <code>PPN</code>), flush stale TLB entry, and restart the faulting instruction.</li>
+</ul>
+<p>Because walking a 4-level page table in DRAM would add 4 extra memory accesses per load/store, CPUs cache hot translations in the <strong>Translation Lookaside Buffer (TLB)</strong>—a small, fast, associative on-chip cache hitting &gt;99% of the time for workloads with strong spatial and temporal locality.</p>
+<h3>7.1.2 Page Replacement Policies and Working Sets</h3>
+<ul>
+<li><strong>Optimal (Belady&#x27;s):</strong> Evicts the page unused for the longest time in the future (unimplementable online; theoretical lower bound).</li>
+<li><strong>Least Recently Used (LRU):</strong> Evicts the oldest referenced page; approximates Optimal well, though sequential scans larger than RAM cause complete cache thrashing.</li>
+<li><strong>Clock (Second-Chance):</strong> Uses hardware <code>Referenced (R)</code> bits arranged in a circular ring—cheap and widely deployed in Linux/BSD kernels.</li>
+<li><strong>Working-Set Model:</strong> Tracks the set of pages actively referenced inside a sliding window $\Delta$. If $\sum |WS_i| &gt; \text{RAM}$, the system enters <strong>thrashing</strong>, spending nearly all time swapping rather than executing instructions.</li>
+</ul>
+<h2>7.2 Segmentation and Hybrid Protection</h2>
+<p>Whereas paging divides memory mechanically into fixed physical chunks, <strong>segmentation</strong> exposes multiple independent variable-length logical regions—code, data, stack, symbol table—each able to grow dynamically without colliding. However, variable-sized allocation causes <strong>external fragmentation</strong> (free holes scattered between allocated segments) requiring costly compaction.</p>
+<p>Classic <strong>MULTICS</strong> and <strong>x86</strong> paired segmentation with paging. Modern 64-bit x86-64 (<code>Long Mode</code>) largely flattens segmentation (<code>base = 0</code> for code/data/stack) and enforces protection (<code>User/Supervisor</code>, <code>Read/Write</code>, <code>Execute-Disable NX/XD</code>) directly inside page table entries.</p>
+<h2>7.3 Real-World Translation: x86-64 vs. ARM</h2>
+<table><thead><tr><th>Feature</th><th>Intel Core i7 (x86-64)</th><th>ARM (OMAP4430 / ARMv9)</th></tr></thead><tbody>
+<tr><td>Page Table Root Register</td><td><code>CR3</code></td><td><code>TTBR0</code> / <code>TTBR1</code> (split user/kernel)</td></tr>
+<tr><td>Standard Page Size</td><td>4 KiB (2 MiB / 1 GiB huge)</td><td>4 KiB (plus 16 KiB / 64 KiB granules)</td></tr>
+<tr><td>Hierarchy Depth</td><td>4-level (48-bit VA) / 5-level (57-bit VA)</td><td>3- or 4-level translation tables</td></tr>
+<tr><td>Key Protection Bits</td><td><code>P</code>, <code>R/W</code>, <code>U/S</code>, <code>NX</code>, <code>D</code>, <code>A</code></td><td><code>AP</code> (access perm), <code>PXN</code>/<code>UXN</code>, <code>AF</code>, <code>ASID</code></td></tr>
+</tbody></table>
+<p>Notice <strong>ASIDs</strong> (Address Space Identifiers on ARM) and <strong>PCIDs</strong> (Process-Context Identifiers on x86-64): tagging TLB entries with a process ID avoids flushing the entire TLB on every OS context switch.</p>
+<h2>7.4 Hardware Virtualization</h2>
+<p>Running multiple isolated guest operating systems concurrently on one physical server requires trapping privileged instructions safely. Early software binary translation gave way to hardware-assisted virtualization (<strong>Intel VT-x</strong>, <strong>AMD-V</strong>, <strong>ARMv9 <code>EL2</code></strong>, and <strong>RISC-V <code>H</code> extension</strong>).</p>
+<p><img class="diagram" src="../diagrams/charts/fig-07-02-virtualization-layers.svg" alt="Figure 7.2: Hardware Virtualization Architecture"></p>
+<p><em>Figure 7.2:</em> Hardware-assisted virtualization stack with nested page tables and IOMMU isolation.</p>
+<p>Under <strong>two-dimensional (nested) paging</strong> (<code>EPT</code> / <code>NPT</code>), the MMU translates Guest Virtual Addresses (<code>GVA</code>) to Guest Physical Addresses (<code>GPA</code>) via guest tables, and then <code>GPA</code> to Host Physical Addresses (<code>HPA</code>) via hypervisor tables—eliminating expensive hypervisor traps on guest page faults. An <strong>IOMMU</strong> extends equivalent translation and DMA isolation to PCIe devices passed directly to VMs.</p>
+<h2>7.5 I/O, Traps, and Concurrency Primitives</h2>
+<p>At the OSM level, user processes never manipulate raw disk or NIC registers directly; they issue <strong>system calls</strong> (<code>syscall</code>, <code>svc</code>, <code>ecall</code>) that transition from unprivileged mode into kernel mode. To coordinate concurrent threads safely across multicore CPUs without race conditions, ISAs expose atomic read-modify-write primitives:</p>
+<ul>
+<li><strong>Compare-and-Swap (<code>CAS</code> / <code>CMPXCHG</code>):</strong> Atomically updates memory only if its current value equals an expected value.</li>
+<li><strong>Load-Linked / Store-Conditional (<code>LL/SC</code> / <code>LR/SC</code>):</strong> Used in ARM and RISC-V to build lock-free counters, queues, and mutexes (<code>Ziccrse</code> in RVA23 guarantees forward progress).</li>
+</ul>
+<h2>Review Questions</h2>
+<ul>
+<li>A 48-bit virtual address space uses 4-level paging with 4 KiB pages (9 bits per index level). Compute the maximum number of entries in a single page table page and the size of each entry (8 bytes).</li>
+<li>Explain how a TLB miss differs from a page fault in terms of latency and whether the operating system kernel must intervene.</li>
+<li>Why does a simple LRU page-replacement policy perform poorly during a sequential scan over a file larger than physical RAM?</li>
+<li>Calculate Effective Access Time (EAT) if TLB lookup takes 1 ns, RAM access takes 80 ns, and the TLB hit rate is 98% (assuming a single-level page table).</li>
+<li>How do nested page tables (<code>EPT</code>/<code>NPT</code>) reduce VM-exit overhead compared with shadow page tables?</li>
+</ul></main>
+<script>
+let IDX = [];
+fetch('../search-index.json').then(r=>r.json()).then(d=>IDX=d).catch(()=>{});
+function runSearch(q){
+  const el = document.getElementById('search-results');
+  q = (q||'').trim().toLowerCase();
+  if(!q){ el.innerHTML=''; return; }
+  const hits = IDX.filter(x => x.title.toLowerCase().includes(q) || x.body.toLowerCase().includes(q)).slice(0,6);
+  el.innerHTML = hits.map(h => `<a href="../${h.url}" style="background:#1e3a5f;margin:2px 0;">${h.title}</a>`).join('');
+}
+</script>
+</body></html>

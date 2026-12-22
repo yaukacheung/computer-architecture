@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="300" viewBox="0 0 760 300">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/></marker><marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0369A1"/></marker></defs>
+<style>
+  text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }
+  .title { font-size: 16px; font-weight: 700; fill: #0F172A; }
+  .subtitle { font-size: 11px; fill: #475569; }
+  .label { font-size: 12px; font-weight: 600; fill: #0F172A; }
+  .small { font-size: 10.5px; fill: #334155; }
+  .mono { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 10.5px; fill: #0F172A; }
+  .white { fill: #FFFFFF; font-size: 11.5px; font-weight: 600; }
+</style>
+<rect x="0" y="0" width="760" height="300" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+<text x="24" y="30" class="title">Figure 8.1: Two-Pass Assembler and Linking Pipeline</text>
+<text x="24" y="48" class="subtitle">Separating symbol discovery from encoding solves forward-reference jumps cleanly</text>
+<rect x="30" y="100" width="130" height="70" rx="6" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5"/><text x="95.0" y="130.0" text-anchor="middle" class="label">Source (.asm)</text><text x="95.0" y="147.0" text-anchor="middle" class="small">Mnemonics
+&amp; Macros</text>
+<rect x="195" y="100" width="150" height="70" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/><text x="270.0" y="130.0" text-anchor="middle" class="label">Pass 1 Assembler</text><text x="270.0" y="147.0" text-anchor="middle" class="small">Build Symbol Table
+&amp; Advance ILC</text>
+<rect x="380" y="100" width="150" height="70" rx="6" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/><text x="455.0" y="130.0" text-anchor="middle" class="label">Pass 2 Assembler</text><text x="455.0" y="147.0" text-anchor="middle" class="small">Emit Machine Code
+&amp; Relocations</text>
+<rect x="565" y="100" width="165" height="70" rx="6" fill="#F3E8FF" stroke="#7C3AED" stroke-width="1.5"/><text x="647.5" y="130.0" text-anchor="middle" class="label">Linker / Loader</text><text x="647.5" y="147.0" text-anchor="middle" class="small">Resolve External
+Symbols &amp; Load</text>
+<line x1="160" y1="135" x2="195" y2="135" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+<line x1="345" y1="135" x2="380" y2="135" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+<line x1="530" y1="135" x2="565" y2="135" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="30" y="200" width="315" height="68" rx="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.5"/><text x="187.5" y="229.0" text-anchor="middle" class="label">Pass 1 Tables</text><text x="187.5" y="246.0" text-anchor="middle" class="small">Symbol Table  •  Opcode Table  •  Literal Pool</text>
+<rect x="380" y="200" width="350" height="68" rx="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.5"/><text x="555.0" y="229.0" text-anchor="middle" class="label">Object File (ELF / PE / Mach-O)</text><text x="555.0" y="246.0" text-anchor="middle" class="small">.text  •  .data  •  .bss  •  .symtab  •  .rela.text</text>
+</svg>

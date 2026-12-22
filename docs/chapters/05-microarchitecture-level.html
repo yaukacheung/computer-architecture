@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 5: The Microarchitecture Level — Computer Architecture</title>
+<link rel="stylesheet" href="../style.css"></head>
+<body>
+<nav><input id="search" placeholder="Search chapters & labs..." oninput="runSearch(this.value)">
+<div id="search-results"></div>
+<h2>Course &amp; Overview</h2>
+<a href="../index.html">Home</a>
+<a href="../preface.html">Preface</a>
+<a href="../syllabus-mapping.html">16-Week Syllabus Mapping</a>
+<h2>Chapters</h2>
+<a href="../chapters/01-multilevel-machines-and-evolution.html">1. Multilevel Machines And Evolution</a>
+<a href="../chapters/02-computer-systems-organization.html">2. Computer Systems Organization</a>
+<a href="../chapters/03-number-systems-and-floating-point.html">3. Number Systems And Floating Point</a>
+<a href="../chapters/04-digital-logic-level.html">4. Digital Logic Level</a>
+<a href="../chapters/05-microarchitecture-level.html">5. Microarchitecture Level</a>
+<a href="../chapters/06-instruction-set-architecture.html">6. Instruction Set Architecture</a>
+<a href="../chapters/07-operating-system-machine-level.html">7. Operating System Machine Level</a>
+<a href="../chapters/08-assembly-language-level.html">8. Assembly Language Level</a>
+<a href="../chapters/09-parallel-computer-architectures.html">9. Parallel Computer Architectures</a>
+<a href="../chapters/10-performance-analysis-and-modern-frontiers.html">10. Performance Analysis And Modern Frontiers</a>
+<h2>Hands-On Lab Manual</h2>
+<a href="../labs/week-01-lab.html">Week 1 Lab</a>
+<a href="../labs/week-02-lab.html">Week 2 Lab</a>
+<a href="../labs/week-03-lab.html">Week 3 Lab</a>
+<a href="../labs/week-04-lab.html">Week 4 Lab</a>
+<a href="../labs/week-05-lab.html">Week 5 Lab</a>
+<a href="../labs/week-06-lab.html">Week 6 Lab</a>
+<a href="../labs/week-07-lab.html">Week 7 Lab</a>
+<a href="../labs/week-09-lab.html">Week 9 Lab</a>
+<a href="../labs/week-10-lab.html">Week 10 Lab</a>
+<a href="../labs/week-11-lab.html">Week 11 Lab</a>
+<a href="../labs/week-12-lab.html">Week 12 Lab</a>
+<a href="../labs/week-13-lab.html">Week 13 Lab</a>
+<a href="../labs/week-14-lab.html">Week 14 Lab</a>
+<a href="../labs/week-15-lab.html">Week 15 Lab</a>
+<h2>Reference</h2>
+<a href="../appendices/appendix-a-lc3-reference.html">Appendix A Lc3 Reference</a>
+<a href="../appendices/appendix-b-logisim-and-toolchain.html">Appendix B Logisim And Toolchain</a>
+<a href="../appendices/appendix-c-boolean-identities-and-ieee754.html">Appendix C Boolean Identities And Ieee754</a>
+<a href="../glossary.html">Glossary</a>
+<a href="../references.html">References</a></nav>
+<main><h1>Chapter 5: The Microarchitecture Level</h1>
+<h2>Learning Objectives</h2>
+<p>After completing this chapter, you will be able to:</p>
+<ul>
+<li>Explain the structure and subcycle timing of the Mic-1 microarchitecture, including the B bus, C bus, ALU/shifter, MAR/MDR, and 36-bit control store.</li>
+<li>Trace how a stack-based ISA such as IJVM compiles Java expressions and executes them through microinstruction sequences.</li>
+<li>Compare microarchitectural speedup techniques across Mic-2 (prefetching/3-bus), Mic-3 (pipelining), and Mic-4 (deep seven-stage pipeline).</li>
+<li>Diagnose structural, data, and control hazards in pipelined CPUs and resolve them with forwarding, stalling, and dynamic branch prediction.</li>
+<li>Contrast classic academic pipelines with modern superscalar out-of-order cores (Intel Sandy Bridge, ARM Cortex-A9, and AMD Zen 5).</li>
+</ul>
+<h2>5.1 Datapath Architecture and Subcycle Timing</h2>
+<p>At the microarchitecture level (Level 1), the hardware implements the ISA either through a <strong>microprogrammed control store</strong> (executing low-level microinstructions) or via <strong>hardwired finite-state control logic</strong>.</p>
+<p>The classic <strong>Mic-1</strong> reference design features a 32-bit datapath containing ten core registers (<code>MAR</code>, <code>MDR</code>, <code>PC</code>, <code>MBR</code>, <code>SP</code>, <code>LV</code>, <code>CPP</code>, <code>TOS</code>, <code>OPC</code>, and <code>H</code>), an ALU with 6 control bits (<code>F0</code>, <code>F1</code>, <code>ENA</code>, <code>ENB</code>, <code>INVA</code>, <code>INC</code>), and a 1-bit/8-bit shifter producing <code>N</code> (negative) and <code>Z</code> (zero) condition flags.</p>
+<p><img class="diagram" src="../diagrams/charts/fig-05-01-mic1-datapath.svg" alt="Figure 5.1: The Mic-1 Microarchitecture Datapath"></p>
+<p><em>Figure 5.1:</em> Simplified Mic-1 microarchitecture datapath with B/C buses, ALU/shifter, and 36-bit control store.</p>
+<p>Each clock cycle splits into four sequential subcycles:</p>
+<ul>
+<li><strong>Control Store Read:</strong> <code>MPC</code> indexes a 512 × 36-bit microinstruction ROM into the Microinstruction Register (<code>MIR</code>).</li>
+<li><strong>Bus Drive:</strong> Selected source registers drive the <code>B</code> bus while <code>H</code> feeds the ALU&#x27;s <code>A</code> input.</li>
+<li><strong>ALU &amp; Shifter Evaluation:</strong> The ALU computes the result and the shifter optionally adjusts the output while updating <code>N</code> and <code>Z</code>.</li>
+<li><strong>Register Write-Back:</strong> The <code>C</code> bus broadcasts the result to one or more target registers on the falling/rising clock edge; concurrently, the sequencer computes the next <code>MPC</code>.</li>
+</ul>
+<p>Because <code>MAR</code> addresses 32-bit aligned words while <code>PC</code> addresses individual bytes, the hardware shifts <code>MAR</code> left by 2 bits onto the external address bus during word reads/writes (<code>MAR = SP + 1; rd</code> reads a 4-byte stack word).</p>
+<h2>5.2 Stack Machines and IJVM Microprogramming</h2>
+<p>To demonstrate how a real ISA runs atop microcode, <strong>IJVM</strong> (Integer Java Virtual Machine) models a zero-address <strong>operand stack machine</strong>. Computing <code>(a + b) * (c - d)</code> compiles cleanly into postfix instructions:</p>
+<pre><code>ILOAD a      ; push local variable a onto operand stack
+ILOAD b      ; push local variable b
+IADD         ; pop two operands, push sum
+ILOAD c      ; push c
+ILOAD d      ; push d
+ISUB         ; pop d and c, push (c - d)
+IMUL         ; pop two results, push product</code></pre>
+<p>In Mic-1 microcode, every IJVM instruction begins at <code>Main1</code>, which fetches the next opcode from <code>MBR</code> and dispatches via a <code>JMPC</code> multi-way branch directly into the corresponding microinstruction routine (for example, <code>ILOAD1</code> adds the byte offset to <code>LV</code>, reads memory into <code>MDR</code>, increments <code>SP</code>, and copies the value to <code>TOS</code>).</p>
+<h2>5.3 Microarchitectural Speedups: Mic-2 Through Mic-4</h2>
+<p>Performance engineers improve execution speed through three orthogonal levers: <strong>reducing clock cycle time</strong>, <strong>reducing cycles per instruction (CPI)</strong>, or <strong>reducing dynamic instruction count</strong>.</p>
+<ul>
+<li><strong>Three-Bus Architecture:</strong> Adding a second read bus (<code>A</code> bus) allows reading two arbitrary registers simultaneously without wasting cycles copying operands into <code>H</code>.</li>
+<li><strong>Prefetching (<code>Mic-2</code>):</strong> Adding an <strong>Instruction Fetch Unit (IFU)</strong> decouples opcode fetching from the main ALU, eliminating <code>PC + 1</code> bottlenecks and trimming <code>ILOAD</code> from 5 cycles to 3 cycles.</li>
+<li><strong>Pipelining (<code>Mic-3</code> &amp; <code>Mic-4</code>):</strong> Splitting execution into overlapping pipeline stages allows multiple instructions to occupy different hardware stages concurrently. <code>Mic-4</code> extends this to a <strong>seven-stage pipeline</strong>, decoding CISC-like bytecodes into uniform internal <strong>micro-operations (µops)</strong> buffered in a queue.</li>
+</ul>
+<p><img class="diagram" src="../diagrams/charts/fig-05-02-pipeline-stages.svg" alt="Figure 5.2: Instruction Pipelining and Overlap"></p>
+<p><em>Figure 5.2:</em> Five-stage instruction pipeline overlap diagram contrasted with modern superscalar out-of-order front ends.</p>
+<h2>5.4 Pipeline Hazards, Branch Prediction, and Out-of-Order Execution</h2>
+<h3>5.4.1 Structural, Data, and Control Hazards</h3>
+<p>Pipelining achieves ideal 1 CPI only when stages flow continuously. Three hazard classes break overlap:</p>
+<ul>
+<li><strong>Structural Hazards:</strong> Two instructions compete for the same hardware resource in one cycle (solved with split L1 instruction/data caches—Harvard L1—and duplicated ALUs).</li>
+<li><strong>Data Hazards (RAW, WAR, WAW):</strong> An instruction requires a register value still being computed by an earlier stage. <strong>Data forwarding (bypassing)</strong> routes ALU results directly back to EX inputs, avoiding stalls except on classic <strong>load-use hazards</strong> (1 stall cycle unless scheduled by the compiler).</li>
+<li><strong>Control Hazards:</strong> Conditional branches change <code>PC</code> only after decode or execute. Flushes waste cycles proportional to pipeline depth.</li>
+</ul>
+<h3>5.4.2 Dynamic Branch Prediction</h3>
+<p>Modern cores predict both <strong>direction</strong> (taken/not taken) and <strong>target address</strong> (via a Branch Target Buffer, BTB) during fetch:</p>
+<ul>
+<li><strong>1-bit predictor:</strong> Remembers the last outcome; mispredicts twice on every loop exit/re-entry.</li>
+<li><strong>2-bit saturating counter:</strong> Requires two consecutive disagreements before flipping prediction (<code>Strongly Taken</code> ↔ <code>Weakly Taken</code> ↔ <code>Weakly Not Taken</code> ↔ <code>Strongly Not Taken</code>), achieving high loop accuracy.</li>
+<li><strong>Correlating / TAGE predictors:</strong> Track global and local branch history patterns across nested loops and indirect branches.</li>
+</ul>
+<h3>5.4.3 Superscalar Out-of-Order (OoO) Execution and Register Renaming</h3>
+<p>Deep superscalar processors (Intel Sandy Bridge, ARM Cortex-A9, AMD Zen 5) eliminate false data dependencies (<code>WAR</code> and <code>WAW</code>) using <strong>register renaming</strong>, mapping architectural registers (e.g., <code>rax</code>) to a much larger pool of <strong>physical registers</strong> (<code>P0..P200+</code>). Instructions wait in a <strong>Reservation Station / Scheduler</strong> until source operands are ready, execute <strong>out of order</strong> across parallel functional units, and commit results strictly <strong>in order</strong> through a <strong>Reorder Buffer (ROB)</strong> to preserve precise exceptions.</p>
+<h2>5.5 Real-World Pipeline Evolution: Sandy Bridge to AMD Zen 5</h2>
+<p>Classic mobile and desktop designs highlight contrasting width/power points:</p>
+<table><thead><tr><th>Microarchitecture</th><th>Decode Width</th><th>Execution Model</th><th>Defining Feature</th></tr></thead><tbody>
+<tr><td>ARM Cortex-A9 (OMAP4430)</td><td>2-wide</td><td>Dual-issue OoO</td><td>Low-power mobile pipeline with NEON SIMD</td></tr>
+<tr><td>Intel Sandy Bridge</td><td>4-wide (+ µop cache)</td><td>Superscalar OoO</td><td>Decoded µop cache bypassing legacy x86 decode</td></tr>
+<tr><td><strong>AMD Zen 5</strong></td><td>Dual 4-wide banks (8-wide peak)</td><td>Wide Superscalar OoO</td><td>Doubled AVX-512 SIMD throughput, 50% larger L1D cache, ~16% IPC uplift</td></tr>
+</tbody></table>
+<p>AMD Zen 5 splits its x86 variable-length decoder into two parallel 4-wide decoder banks—mitigating the critical path of finding variable instruction boundaries—and attributes its ~16% IPC gain over Zen 4 across execution resources (34%), data bandwidth (27%), wider front end (27%), and improved fetch/branch prediction (12%).</p>
+<h2>Review Questions</h2>
+<ul>
+<li>Why does the Mic-1 shift <code>MAR</code> left by 2 bits when reading a 32-bit word from byte-addressed memory?</li>
+<li>Trace the stack contents after each IJVM instruction when evaluating <code>(10 + 5) * (8 - 3)</code>.</li>
+<li>Explain the difference between a true Read-After-Write (RAW) hazard and false Write-After-Read (WAR) or Write-After-Write (WAW) dependencies. How does register renaming solve the latter two?</li>
+<li>Compare a 1-bit branch predictor against a 2-bit saturating counter on a loop executing 100 iterations repeatedly.</li>
+<li>Why do modern x86-64 cores such as AMD Zen 5 use dual 4-wide decoder banks instead of a single monolithic 8-wide decoder?</li>
+</ul></main>
+<script>
+let IDX = [];
+fetch('../search-index.json').then(r=>r.json()).then(d=>IDX=d).catch(()=>{});
+function runSearch(q){
+  const el = document.getElementById('search-results');
+  q = (q||'').trim().toLowerCase();
+  if(!q){ el.innerHTML=''; return; }
+  const hits = IDX.filter(x => x.title.toLowerCase().includes(q) || x.body.toLowerCase().includes(q)).slice(0,6);
+  el.innerHTML = hits.map(h => `<a href="../${h.url}" style="background:#1e3a5f;margin:2px 0;">${h.title}</a>`).join('');
+}
+</script>
+</body></html>

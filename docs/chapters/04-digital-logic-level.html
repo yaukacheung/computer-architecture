@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 4: The Digital Logic Level — Computer Architecture</title>
+<link rel="stylesheet" href="../style.css"></head>
+<body>
+<nav><input id="search" placeholder="Search chapters & labs..." oninput="runSearch(this.value)">
+<div id="search-results"></div>
+<h2>Course &amp; Overview</h2>
+<a href="../index.html">Home</a>
+<a href="../preface.html">Preface</a>
+<a href="../syllabus-mapping.html">16-Week Syllabus Mapping</a>
+<h2>Chapters</h2>
+<a href="../chapters/01-multilevel-machines-and-evolution.html">1. Multilevel Machines And Evolution</a>
+<a href="../chapters/02-computer-systems-organization.html">2. Computer Systems Organization</a>
+<a href="../chapters/03-number-systems-and-floating-point.html">3. Number Systems And Floating Point</a>
+<a href="../chapters/04-digital-logic-level.html">4. Digital Logic Level</a>
+<a href="../chapters/05-microarchitecture-level.html">5. Microarchitecture Level</a>
+<a href="../chapters/06-instruction-set-architecture.html">6. Instruction Set Architecture</a>
+<a href="../chapters/07-operating-system-machine-level.html">7. Operating System Machine Level</a>
+<a href="../chapters/08-assembly-language-level.html">8. Assembly Language Level</a>
+<a href="../chapters/09-parallel-computer-architectures.html">9. Parallel Computer Architectures</a>
+<a href="../chapters/10-performance-analysis-and-modern-frontiers.html">10. Performance Analysis And Modern Frontiers</a>
+<h2>Hands-On Lab Manual</h2>
+<a href="../labs/week-01-lab.html">Week 1 Lab</a>
+<a href="../labs/week-02-lab.html">Week 2 Lab</a>
+<a href="../labs/week-03-lab.html">Week 3 Lab</a>
+<a href="../labs/week-04-lab.html">Week 4 Lab</a>
+<a href="../labs/week-05-lab.html">Week 5 Lab</a>
+<a href="../labs/week-06-lab.html">Week 6 Lab</a>
+<a href="../labs/week-07-lab.html">Week 7 Lab</a>
+<a href="../labs/week-09-lab.html">Week 9 Lab</a>
+<a href="../labs/week-10-lab.html">Week 10 Lab</a>
+<a href="../labs/week-11-lab.html">Week 11 Lab</a>
+<a href="../labs/week-12-lab.html">Week 12 Lab</a>
+<a href="../labs/week-13-lab.html">Week 13 Lab</a>
+<a href="../labs/week-14-lab.html">Week 14 Lab</a>
+<a href="../labs/week-15-lab.html">Week 15 Lab</a>
+<h2>Reference</h2>
+<a href="../appendices/appendix-a-lc3-reference.html">Appendix A Lc3 Reference</a>
+<a href="../appendices/appendix-b-logisim-and-toolchain.html">Appendix B Logisim And Toolchain</a>
+<a href="../appendices/appendix-c-boolean-identities-and-ieee754.html">Appendix C Boolean Identities And Ieee754</a>
+<a href="../glossary.html">Glossary</a>
+<a href="../references.html">References</a></nav>
+<main><h1>Chapter 4: The Digital Logic Level</h1>
+<h2>Learning Objectives</h2>
+<p>After completing this chapter, you will be able to:</p>
+<ul>
+<li>Apply Boolean algebra identities and De Morgan&#x27;s laws to prove circuit equivalence and simplify logic expressions.</li>
+<li>Minimize combinational functions of 3 to 4 variables using Karnaugh maps (K-maps), including don&#x27;t-care conditions.</li>
+<li>Design and analyze foundational combinational blocks: multiplexers, 3-to-8 decoders, comparators, shifters, ripple-carry/carry-lookahead adders, and BCD seven-segment display drivers.</li>
+<li>Distinguish between level-sensitive latches and edge-triggered flip-flops, and contrast 6T SRAM against 1T1C DRAM cells.</li>
+<li>Trace bus arbitration, synchronous/asynchronous timing, address decoding, and USB root-hub framing at the hardware interface level.</li>
+</ul>
+<h2>4.1 CMOS Gates and Boolean Algebra</h2>
+<p>Every digital chip is constructed from complementary metal-oxide-semiconductor (<strong>CMOS</strong>) transistors acting as voltage-controlled switches. <strong>NAND</strong> and <strong>NOR</strong> gates are <strong>functionally complete</strong>: any Boolean function can be implemented exclusively from NAND gates (or exclusively from NOR gates), matching physical CMOS where a NAND gate requires only four transistors while a non-inverting AND gate requires six (NAND followed by an inverter).</p>
+<p>Core identities used routinely in logic optimization include:</p>
+<ul>
+<li><strong>Identity &amp; Null:</strong> $A + 0 = A$, $A \cdot 1 = A$, $A + 1 = 1$, $A \cdot 0 = 0$.</li>
+<li><strong>Distributive:</strong> $A(B + C) = AB + AC$ and $(A + B)(A + C) = A + BC$.</li>
+<li><strong>Absorption:</strong> $A + AB = A$ and $A + \bar{A}B = A + B$.</li>
+<li><strong>De Morgan&#x27;s Laws:</strong> $\overline{A \cdot B} = \bar{A} + \bar{B}$ and $\overline{A + B} = \bar{A} \cdot \bar{B}$.</li>
+</ul>
+<h2>4.2 Boolean Simplification and Karnaugh Maps</h2>
+<p>A <strong>Karnaugh map (K-map)</strong> arranges truth-table minterms in <strong>Gray-code order</strong> (<code>00, 01, 11, 10</code>) so physically adjacent cells—including wrap-around edges—differ in exactly one variable. Grouping adjacent <code>1</code>s into rectangular powers of two ($2, 4, 8, 16$) eliminates the changing variables and yields minimal Sum-of-Products (SOP) expressions.</p>
+<p><strong>Don&#x27;t-care (<code>X</code>) conditions</strong> arise when specific input combinations can never occur in a valid system—such as binary values <code>1010</code>–<code>1111</code> in a 4-bit <strong>BCD seven-segment LED display decoder</strong> (digits 0–9). Treating <code>X</code> cells as <code>1</code> only when they enlarge an existing prime-implicant group removes unnecessary gates and reduces propagation delay.</p>
+<h2>4.3 Combinational Logic Circuits</h2>
+<p><img class="diagram" src="../diagrams/charts/fig-04-01-combinational-blocks.svg" alt="Figure 4.1: Combinational Logic Building Blocks"></p>
+<p><em>Figure 4.1:</em> Core combinational building blocks: full adder, 3-to-8 decoder, 8-to-1 multiplexer, and BCD 7-segment decoder.</p>
+<h3>4.3.1 Multiplexers, Decoders, Comparators, and Shifters</h3>
+<ul>
+<li><strong>Multiplexer (Mux):</strong> An $N$-to-1 mux selects one of $N$ data inputs using $\log_2 N$ control bits. Because any $k$-variable truth table can be wired directly into a $2^k$-to-1 mux&#x27;s data inputs, multiplexers serve as universal programmable logic elements (the conceptual ancestor of FPGA LUTs).</li>
+<li><strong>Decoder:</strong> A 3-to-8 decoder asserts exactly one of eight outputs corresponding to the 3-bit binary input, making decoders indispensable for <strong>memory address decoding</strong> and chip-select (<code>CS</code>) generation.</li>
+<li><strong>Comparator:</strong> XOR/XNOR trees detect equality ($A = B$), while cascaded magnitude cells propagate $A &gt; B$ or $A &lt; B$ from MSB to LSB.</li>
+<li><strong>Barrel Shifter / Rotator:</strong> Layers of multiplexers shift or rotate multi-bit words by an arbitrary distance in constant logarithmic depth instead of one bit per clock cycle.</li>
+</ul>
+<h3>4.3.2 Arithmetic Circuits: Adders and ALUs</h3>
+<p>A <strong>half adder</strong> sums two bits ($S = A \oplus B$, $C = AB$). A <strong>full adder</strong> adds two operand bits plus carry-in ($S = A \oplus B \oplus C_{\text{in}}$, $C_{\text{out}} = AB + C_{\text{in}}(A \oplus B)$). Chaining $n$ full adders builds a <strong>ripple-carry adder</strong>, whose worst-case latency grows linearly as $O(n)$. High-speed processors eliminate this bottleneck using <strong>carry-lookahead adders (CLA)</strong> that compute generate ($G_i = A_i B_i$) and propagate ($P_i = A_i \oplus B_i$) terms in parallel, shrinking delay to $O(\log n)$.</p>
+<p>Combining adders, XOR-based conditional negation (for two&#x27;s complement subtraction), bitwise logic gates, and a multiplexer forms an <strong>Arithmetic Logic Unit (ALU)</strong> controllable by a handful of function-select bits.</p>
+<h2>4.4 Sequential Logic, Latches, Flip-Flops, and Memory</h2>
+<p>Combinational circuits have no state: outputs depend strictly on present inputs. <strong>Sequential circuits</strong> introduce feedback so devices remember past events.</p>
+<p><img class="diagram" src="../diagrams/charts/fig-04-02-sequential-memory.svg" alt="Figure 4.2: Sequential Elements and Memory Cells"></p>
+<p><em>Figure 4.2:</em> Progression from SR latch to edge-triggered D flip-flop alongside 6T SRAM and 1T1C DRAM cell tradeoffs.</p>
+<ul>
+<li><strong>SR Latch:</strong> Cross-coupled NOR (or NAND) gates store 1 bit, though asserting both Set and Reset simultaneously produces a forbidden/indeterminate state.</li>
+<li><strong>Clocked D Latch:</strong> Adds a clock enable and guarantees $S$ and $R$ are never simultaneously active, remaining <strong>transparent</strong> while <code>CLK = 1</code>.</li>
+<li><strong>Edge-Triggered D Flip-Flop:</strong> Chains two latches (master-slave) so the output updates solely on a sharp rising (or falling) clock edge, preventing race conditions across pipelined registers.</li>
+</ul>
+<table><thead><tr><th>Memory Technology</th><th>Cell Structure</th><th>Refresh Required</th><th>Typical Latency</th><th>Primary Role</th></tr></thead><tbody>
+<tr><td><strong>SRAM</strong></td><td>6 transistors (cross-coupled inverters)</td><td>No</td><td>~0.5–5 ns</td><td>CPU registers, L1/L2/L3 caches</td></tr>
+<tr><td><strong>DRAM</strong></td><td>1 transistor + 1 capacitor (1T1C)</td><td>Yes (periodic ms refresh)</td><td>~50–80 ns</td><td>Main system memory (DDR5, HBM3E)</td></tr>
+<tr><td><strong>Flash / ROM</strong></td><td>Floating-gate / charge-trap</td><td>No (non-volatile)</td><td>~20–100 µs (read)</td><td>Firmware (UEFI), NVMe SSDs</td></tr>
+</tbody></table>
+<h2>4.5 Buses, Address Decoding, and I/O Interfaces</h2>
+<p>Multiple hardware components share buses using <strong>tri-state buffers</strong> so only one driver actively places voltages on the wire at a time while others float in high-impedance (<code>Hi-Z</code>) state. <strong>Synchronous buses</strong> tie all transfers to a global clock signal; <strong>asynchronous buses</strong> replace the global clock with handshake lines (<code>REQ</code>/<code>ACK</code>) so fast CPUs interoperate cleanly with slower peripherals.</p>
+<p>When a CPU issues a memory address, upper address bits feed a <strong>chip-select decoder</strong> partitioning the physical address space cleanly across boot ROM, main RAM, and memory-mapped I/O (such as a 24-bit Programmable I/O interface). External serial buses like <strong>USB</strong> replace bulky parallel ribbons with differential twisted pairs, hot-plug enumeration, and scheduled 1.00 ms root-hub frames carrying control, bulk, interrupt, and isochronous packets.</p>
+<h2>Review Questions</h2>
+<ul>
+<li>Prove De Morgan&#x27;s theorem $\overline{A + B} = \bar{A} \cdot \bar{B}$ using a truth table, and show how to construct a 2-input OR gate using only NAND gates.</li>
+<li>Why are Gray-code indices mandatory along the axes of a Karnaugh map?</li>
+<li>Explain the difference in timing behavior between a level-sensitive D latch and a positive-edge-triggered D flip-flop.</li>
+<li>Why does a 64-bit ripple-carry adder limit maximum CPU clock frequency compared with a carry-lookahead adder?</li>
+<li>Design the chip-select address range partitioning for a 16-bit (64 KiB) address space containing an 8 KiB boot ROM at <code>0x0000</code>, a 32 KiB RAM block, and memory-mapped I/O at the top 4 KiB.</li>
+</ul></main>
+<script>
+let IDX = [];
+fetch('../search-index.json').then(r=>r.json()).then(d=>IDX=d).catch(()=>{});
+function runSearch(q){
+  const el = document.getElementById('search-results');
+  q = (q||'').trim().toLowerCase();
+  if(!q){ el.innerHTML=''; return; }
+  const hits = IDX.filter(x => x.title.toLowerCase().includes(q) || x.body.toLowerCase().includes(q)).slice(0,6);
+  el.innerHTML = hits.map(h => `<a href="../${h.url}" style="background:#1e3a5f;margin:2px 0;">${h.title}</a>`).join('');
+}
+</script>
+</body></html>

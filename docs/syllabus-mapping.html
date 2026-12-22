@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>16-Week Syllabus Mapping — Computer Architecture</title>
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<nav><input id="search" placeholder="Search chapters & labs..." oninput="runSearch(this.value)">
+<div id="search-results"></div>
+<h2>Course &amp; Overview</h2>
+<a href="index.html">Home</a>
+<a href="preface.html">Preface</a>
+<a href="syllabus-mapping.html">16-Week Syllabus Mapping</a>
+<h2>Chapters</h2>
+<a href="chapters/01-multilevel-machines-and-evolution.html">1. Multilevel Machines And Evolution</a>
+<a href="chapters/02-computer-systems-organization.html">2. Computer Systems Organization</a>
+<a href="chapters/03-number-systems-and-floating-point.html">3. Number Systems And Floating Point</a>
+<a href="chapters/04-digital-logic-level.html">4. Digital Logic Level</a>
+<a href="chapters/05-microarchitecture-level.html">5. Microarchitecture Level</a>
+<a href="chapters/06-instruction-set-architecture.html">6. Instruction Set Architecture</a>
+<a href="chapters/07-operating-system-machine-level.html">7. Operating System Machine Level</a>
+<a href="chapters/08-assembly-language-level.html">8. Assembly Language Level</a>
+<a href="chapters/09-parallel-computer-architectures.html">9. Parallel Computer Architectures</a>
+<a href="chapters/10-performance-analysis-and-modern-frontiers.html">10. Performance Analysis And Modern Frontiers</a>
+<h2>Hands-On Lab Manual</h2>
+<a href="labs/week-01-lab.html">Week 1 Lab</a>
+<a href="labs/week-02-lab.html">Week 2 Lab</a>
+<a href="labs/week-03-lab.html">Week 3 Lab</a>
+<a href="labs/week-04-lab.html">Week 4 Lab</a>
+<a href="labs/week-05-lab.html">Week 5 Lab</a>
+<a href="labs/week-06-lab.html">Week 6 Lab</a>
+<a href="labs/week-07-lab.html">Week 7 Lab</a>
+<a href="labs/week-09-lab.html">Week 9 Lab</a>
+<a href="labs/week-10-lab.html">Week 10 Lab</a>
+<a href="labs/week-11-lab.html">Week 11 Lab</a>
+<a href="labs/week-12-lab.html">Week 12 Lab</a>
+<a href="labs/week-13-lab.html">Week 13 Lab</a>
+<a href="labs/week-14-lab.html">Week 14 Lab</a>
+<a href="labs/week-15-lab.html">Week 15 Lab</a>
+<h2>Reference</h2>
+<a href="appendices/appendix-a-lc3-reference.html">Appendix A Lc3 Reference</a>
+<a href="appendices/appendix-b-logisim-and-toolchain.html">Appendix B Logisim And Toolchain</a>
+<a href="appendices/appendix-c-boolean-identities-and-ieee754.html">Appendix C Boolean Identities And Ieee754</a>
+<a href="glossary.html">Glossary</a>
+<a href="references.html">References</a></nav>
+<main><h1>16-Week Syllabus Mapping</h1>
+<p><strong>Course:</strong> CSCI 450 — Computer Architecture</p>
+<p><strong>Format:</strong> 14 Teaching Weeks + Midterm Exam (Week 8) + Final Exam (Week 16)</p>
+<p><strong>Assessment Weights:</strong> Assignments (50%) • Quizzes (10%) • Midterm Exam (20%) • Final Exam (20%)</p>
+<p>This mapping aligns the 10 canonical book chapters and 14 weekly hands-on labs to a full 16-week semester structure.</p>
+<table><thead><tr><th>Week</th><th>Module / Lecture Topic</th><th>Book Reading</th><th>Weekly Lab</th><th>Assessment / Milestone</th></tr></thead><tbody>
+<tr><td>Week 1</td><td>Multilevel Machines, von Neumann &amp; Evolution</td><td>Chapter 1</td><td><a href="labs/week-01-lab.html">Week 1 Lab</a></td><td>—</td></tr>
+<tr><td>Week 2</td><td>CPU Organization, Pipelining &amp; Endianness</td><td>Chapter 2 (2.1–2.3.1)</td><td><a href="labs/week-02-lab.html">Week 2 Lab</a></td><td>—</td></tr>
+<tr><td>Week 3</td><td>Hamming ECC, Storage, RAID &amp; PCIe/CXL</td><td>Chapter 2 (2.3.2–2.5)</td><td><a href="labs/week-03-lab.html">Week 3 Lab</a></td><td>Assignment 1 Released</td></tr>
+<tr><td>Week 4</td><td>Number Systems, Two&#x27;s Complement &amp; IEEE 754</td><td>Chapter 3</td><td><a href="labs/week-04-lab.html">Week 4 Lab</a></td><td>Quiz 1 (Weeks 1–3)</td></tr>
+<tr><td>Week 5</td><td>Boolean Algebra, K-Maps &amp; Combinational Logic</td><td>Chapter 4 (4.1–4.3)</td><td><a href="labs/week-05-lab.html">Week 5 Lab</a></td><td>Assignment 1 Due; A2 Released</td></tr>
+<tr><td>Week 6</td><td>Sequential Logic, SRAM/DRAM &amp; Buses</td><td>Chapter 4 (4.4–4.5)</td><td><a href="labs/week-06-lab.html">Week 6 Lab</a></td><td>—</td></tr>
+<tr><td>Week 7</td><td>Microarchitecture, Mic-1 Datapath &amp; IJVM</td><td>Chapter 5 (5.1–5.3)</td><td><a href="labs/week-07-lab.html">Week 7 Lab</a></td><td>Assignment 2 Due</td></tr>
+<tr><td><strong>Week 8</strong></td><td><strong>Midterm Exam</strong> (Chapters 1–5)</td><td>Review</td><td>—</td><td><strong>Midterm Exam (60 MC)</strong></td></tr>
+<tr><td>Week 9</td><td>Pipelines, Hazards, Branch Prediction &amp; OoO</td><td>Chapter 5 (5.4–5.5)</td><td><a href="labs/week-09-lab.html">Week 9 Lab</a></td><td>Assignment 3 Released</td></tr>
+<tr><td>Week 10</td><td>ISA Design, Addressing Modes &amp; LC-3</td><td>Chapter 6</td><td><a href="labs/week-10-lab.html">Week 10 Lab</a></td><td>—</td></tr>
+<tr><td>Week 11</td><td>Virtual Memory, Paging, TLB &amp; Virtualization</td><td>Chapter 7</td><td><a href="labs/week-11-lab.html">Week 11 Lab</a></td><td>Assignment 3 Due; Quiz 2</td></tr>
+<tr><td>Week 12</td><td>Assembly, Macros &amp; Two-Pass Assembler</td><td>Chapter 8 (8.1–8.3)</td><td><a href="labs/week-12-lab.html">Week 12 Lab</a></td><td>Assignment 4 Released</td></tr>
+<tr><td>Week 13</td><td>Linking, Loading, Dynamic Libraries &amp; ASLR</td><td>Chapter 8 (8.4–8.5)</td><td><a href="labs/week-13-lab.html">Week 13 Lab</a></td><td>—</td></tr>
+<tr><td>Week 14</td><td>Multicore, MESI Coherence, Chiplets &amp; UCIe 3.0</td><td>Chapter 9</td><td><a href="labs/week-14-lab.html">Week 14 Lab</a></td><td>Assignment 4 Due</td></tr>
+<tr><td>Week 15</td><td>Performance Laws, Roofline &amp; Hardware Security</td><td>Chapter 10</td><td><a href="labs/week-15-lab.html">Week 15 Lab</a></td><td>Final Project Demo</td></tr>
+<tr><td><strong>Week 16</strong></td><td><strong>Final Exam</strong> (Comprehensive, Emphasis Ch. 6–10)</td><td>Review</td><td>—</td><td><strong>Final Exam (60 MC)</strong></td></tr>
+</tbody></table></main>
+<script>
+let IDX = [];
+fetch('search-index.json').then(r=>r.json()).then(d=>IDX=d).catch(()=>{});
+function runSearch(q){
+  const el = document.getElementById('search-results');
+  q = (q||'').trim().toLowerCase();
+  if(!q){ el.innerHTML=''; return; }
+  const hits = IDX.filter(x => x.title.toLowerCase().includes(q) || x.body.toLowerCase().includes(q)).slice(0,6);
+  el.innerHTML = hits.map(h => `<a href="${h.url}" style="background:#1e3a5f;margin:2px 0;">${h.title}</a>`).join('');
+}
+</script>
+</body></html>

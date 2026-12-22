@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 8: The Assembly Language Level — Computer Architecture</title>
+<link rel="stylesheet" href="../style.css"></head>
+<body>
+<nav><input id="search" placeholder="Search chapters & labs..." oninput="runSearch(this.value)">
+<div id="search-results"></div>
+<h2>Course &amp; Overview</h2>
+<a href="../index.html">Home</a>
+<a href="../preface.html">Preface</a>
+<a href="../syllabus-mapping.html">16-Week Syllabus Mapping</a>
+<h2>Chapters</h2>
+<a href="../chapters/01-multilevel-machines-and-evolution.html">1. Multilevel Machines And Evolution</a>
+<a href="../chapters/02-computer-systems-organization.html">2. Computer Systems Organization</a>
+<a href="../chapters/03-number-systems-and-floating-point.html">3. Number Systems And Floating Point</a>
+<a href="../chapters/04-digital-logic-level.html">4. Digital Logic Level</a>
+<a href="../chapters/05-microarchitecture-level.html">5. Microarchitecture Level</a>
+<a href="../chapters/06-instruction-set-architecture.html">6. Instruction Set Architecture</a>
+<a href="../chapters/07-operating-system-machine-level.html">7. Operating System Machine Level</a>
+<a href="../chapters/08-assembly-language-level.html">8. Assembly Language Level</a>
+<a href="../chapters/09-parallel-computer-architectures.html">9. Parallel Computer Architectures</a>
+<a href="../chapters/10-performance-analysis-and-modern-frontiers.html">10. Performance Analysis And Modern Frontiers</a>
+<h2>Hands-On Lab Manual</h2>
+<a href="../labs/week-01-lab.html">Week 1 Lab</a>
+<a href="../labs/week-02-lab.html">Week 2 Lab</a>
+<a href="../labs/week-03-lab.html">Week 3 Lab</a>
+<a href="../labs/week-04-lab.html">Week 4 Lab</a>
+<a href="../labs/week-05-lab.html">Week 5 Lab</a>
+<a href="../labs/week-06-lab.html">Week 6 Lab</a>
+<a href="../labs/week-07-lab.html">Week 7 Lab</a>
+<a href="../labs/week-09-lab.html">Week 9 Lab</a>
+<a href="../labs/week-10-lab.html">Week 10 Lab</a>
+<a href="../labs/week-11-lab.html">Week 11 Lab</a>
+<a href="../labs/week-12-lab.html">Week 12 Lab</a>
+<a href="../labs/week-13-lab.html">Week 13 Lab</a>
+<a href="../labs/week-14-lab.html">Week 14 Lab</a>
+<a href="../labs/week-15-lab.html">Week 15 Lab</a>
+<h2>Reference</h2>
+<a href="../appendices/appendix-a-lc3-reference.html">Appendix A Lc3 Reference</a>
+<a href="../appendices/appendix-b-logisim-and-toolchain.html">Appendix B Logisim And Toolchain</a>
+<a href="../appendices/appendix-c-boolean-identities-and-ieee754.html">Appendix C Boolean Identities And Ieee754</a>
+<a href="../glossary.html">Glossary</a>
+<a href="../references.html">References</a></nav>
+<main><h1>Chapter 8: The Assembly Language Level</h1>
+<h2>Learning Objectives</h2>
+<p>After completing this chapter, you will be able to:</p>
+<ul>
+<li>Explain the relationship between assembly language statements, pseudoinstructions, assembler directives, and binary machine opcodes.</li>
+<li>Contrast macros (compile-time inline text expansion) with procedures (runtime call/return stack execution).</li>
+<li>Trace Pass 1 and Pass 2 of a two-pass assembler, constructing the Instruction Location Counter (ILC), symbol table, opcode table, and literal pool.</li>
+<li>Analyze the sections and relocation entries inside modern object files (<code>ELF</code>, <code>PE</code>, <code>Mach-O</code>).</li>
+<li>Explain static linking, dynamic linking (<code>DLL</code>/<code>.so</code>), Position-Independent Code (<code>PIC</code>), <code>GOT</code>/<code>PLT</code> indirection, and <code>ASLR</code>.</li>
+</ul>
+<h2>8.1 Assembly Statements, Pseudoinstructions, and Directives</h2>
+<p>Assembly language (Level 4) replaces raw binary bit patterns with symbolic mnemonics (<code>MOV</code>, <code>ADD</code>, <code>LDR</code>, <code>BRzp</code>) and human-readable labels. A typical statement contains up to four fields:</p>
+<pre><code>label:  opcode  operand1, operand2   ; optional comment</code></pre>
+<p>Unlike Level 5 high-level languages where one statement often expands into dozens of machine instructions, assembly maintains a near one-to-one mapping with Level 2 opcodes. Assemblers extend convenience through <strong>pseudoinstructions</strong> (directives targeting the assembler rather than the CPU):</p>
+<ul>
+<li><strong>Segment controls:</strong> <code>.text</code> (executable code), <code>.data</code> (initialized globals), <code>.bss</code> (zero-initialized globals).</li>
+<li><strong>Data allocation:</strong> <code>.byte</code>, <code>.word</code>, <code>.quad</code>, <code>.asciz</code> / <code>DB</code>, <code>DW</code>, <code>DD</code>.</li>
+<li><strong>Symbol binding:</strong> <code>.equ</code> / <code>EQU</code> constants, <code>.global</code> exports, <code>.extern</code> imports.</li>
+<li><strong>Pseudo-ops:</strong> RISC-V <code>li rd, imm</code> or <code>mv rd, rs</code> lower transparently into real hardware instructions (<code>addi</code>).</li>
+</ul>
+<h2>8.2 Macros vs. Procedures</h2>
+<p>A <strong>macro</strong> defines a named template of assembly text expanded verbatim at every call site during assembly. Macros eliminate runtime call/return overhead and save stack operations, making them ideal for short, hot sequences.</p>
+<table><thead><tr><th>Attribute</th><th>Macro</th><th>Procedure (Subroutine)</th></tr></thead><tbody>
+<tr><td>Expansion Time</td><td>Assembly time (text substitution)</td><td>Runtime (jump &amp;amp; return)</td></tr>
+<tr><td>Code Size</td><td>Grows with every invocation</td><td>Stored once in memory</td></tr>
+<tr><td>Runtime Overhead</td><td>Zero call/return penalty</td><td>Branch + stack frame setup/teardown</td></tr>
+<tr><td>Parameter Passing</td><td>Textual token substitution</td><td>Registers or stack frame</td></tr>
+</tbody></table>
+<p>Parameterized macros allow reusable patterns (such as swapping two values or emitting aligned syscall wrappers) without duplicating boilerplate.</p>
+<h2>8.3 The Two-Pass Assembler</h2>
+<p>Assemblers face a fundamental ordering constraint: a <strong>forward reference</strong> occurs when a branch or load references a label defined later in the source file. A single top-to-bottom pass cannot encode the target offset because the label&#x27;s address is unknown yet.</p>
+<p><img class="diagram" src="../diagrams/charts/fig-08-01-two-pass-assembler.svg" alt="Figure 8.1: Two-Pass Assembler and Linking Pipeline"></p>
+<p><em>Figure 8.1:</em> Two-pass assembler pipeline from assembly source through symbol table construction, object emission, and linking.</p>
+<h3>8.3.1 Pass 1: Symbol Discovery and ILC</h3>
+<p>Pass 1 scans every line without generating machine bytes, maintaining the <strong>Instruction Location Counter (ILC)</strong> starting at 0 (or <code>.ORIG</code> base):</p>
+<ul>
+<li>When a label appears, insert <code>(label_name, current_ILC, section, length, relocation_info)</code> into the <strong>Symbol Table</strong>.</li>
+<li>Look up the mnemonic in the <strong>Opcode Table</strong> (or Directive Table) to determine how many bytes the instruction occupies, and advance <code>ILC += instruction_size</code>.</li>
+<li>Collect inline constants (<code>=5</code>, strings) into the <strong>Literal Pool</strong> placed at the end of a segment.</li>
+</ul>
+<h3>8.3.2 Pass 2: Encoding and Relocation Records</h3>
+<p>With every internal label address resolved in the Symbol Table, Pass 2 re-reads the intermediate representation, encodes binary opcodes and PC-relative displacements, and emits a relocatable <strong>object file</strong> containing:</p>
+<ul>
+<li>Section payloads (<code>.text</code>, <code>.data</code>, <code>.rodata</code>)</li>
+<li>Symbol table (<code>.symtab</code>: local, exported global, and unresolved external symbols)</li>
+<li>Relocation entries (<code>.rela.text</code>: exact byte offsets patched later by the linker)</li>
+</ul>
+<h2>8.4 Linking, Relocation, and Loading</h2>
+<p>Separate compilation splits large programs across dozens of <code>.o</code> object modules. The <strong>linker</strong> (<code>ld</code>, <code>lld</code>, <code>link.exe</code>) merges sections from multiple object files, assigns final virtual addresses, resolves external symbol references across modules, and patches every relocation entry.</p>
+<p>The <strong>loader</strong> maps the finished executable (<code>ELF</code> on Linux, <code>PE</code> on Windows, <code>Mach-O</code> on macOS) into a fresh process virtual address space, sets up stack/heap mappings, passes <code>argc</code>/<code>argv</code>/<code>envp</code>, and jumps to the entry point (<code>_start</code>).</p>
+<h2>8.5 Dynamic Linking, PIC, and ASLR</h2>
+<p>Static linking embeds a private copy of every library function inside every binary, wasting disk and RAM—and forcing full recompilation when a security patch lands in <code>libc</code> or <code>OpenSSL</code>.</p>
+<p><img class="diagram" src="../diagrams/charts/fig-08-02-dynamic-linking.svg" alt="Figure 8.2: Dynamic Linking and Position-Independent Code"></p>
+<p><em>Figure 8.2:</em> Shared library dynamic linking with copy-on-write data pages, GOT/PLT indirection, and ASLR.</p>
+<p><strong>Dynamic linking</strong> defers resolution of shared libraries (<code>.so</code>, <code>.dll</code>, <code>.dylib</code>) until load time or first call (<strong>lazy binding</strong>):</p>
+<ul>
+<li><strong>Shared <code>.text</code> pages:</strong> Read-only machine instructions are mapped once into physical RAM and shared cleanly across dozens of running processes.</li>
+<li><strong>Position-Independent Code (<code>PIC</code>):</strong> Uses PC-relative addressing instead of hard-coded absolute addresses so the same library executes correctly at <em>any</em> virtual address.</li>
+<li><strong>Global Offset Table (<code>GOT</code>) &amp; Procedure Linkage Table (<code>PLT</code>):</strong> Isolate runtime-patched pointers inside writable private per-process data pages without modifying shared code pages.</li>
+<li><strong>Address Space Layout Randomization (<code>ASLR</code>):</strong> Security hardening enabled by modern operating systems that randomizes stack, heap, executable (<code>PIE</code>), and shared-library base addresses on every launch to defeat fixed-address code-reuse attacks (ROP).</li>
+</ul>
+<h2>Review Questions</h2>
+<ul>
+<li>Explain why forward references require either a two-pass assembler or backpatching during a single pass.</li>
+<li>When should an assembly programmer prefer a procedure over a macro even though a macro avoids call/return overhead?</li>
+<li>Trace Pass 1 for a 4-instruction LC-3 program starting at <code>.ORIG x3000</code> containing a <code>LOOP</code> label, a <code>.FILL #10</code> directive, and a forward branch to <code>DONE</code>.</li>
+<li>Contrast static relocation performed at link time with dynamic relocation via <code>PIC</code>/<code>GOT</code> at load time.</li>
+<li>Why does <code>ASLR</code> depend on Position-Independent Executables (<code>PIE</code>) and shared libraries rather than absolute-addressed binaries?</li>
+</ul></main>
+<script>
+let IDX = [];
+fetch('../search-index.json').then(r=>r.json()).then(d=>IDX=d).catch(()=>{});
+function runSearch(q){
+  const el = document.getElementById('search-results');
+  q = (q||'').trim().toLowerCase();
+  if(!q){ el.innerHTML=''; return; }
+  const hits = IDX.filter(x => x.title.toLowerCase().includes(q) || x.body.toLowerCase().includes(q)).slice(0,6);
+  el.innerHTML = hits.map(h => `<a href="../${h.url}" style="background:#1e3a5f;margin:2px 0;">${h.title}</a>`).join('');
+}
+</script>
+</body></html>

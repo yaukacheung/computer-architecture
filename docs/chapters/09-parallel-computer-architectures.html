@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 9: Parallel Computer Architectures — Computer Architecture</title>
+<link rel="stylesheet" href="../style.css"></head>
+<body>
+<nav><input id="search" placeholder="Search chapters & labs..." oninput="runSearch(this.value)">
+<div id="search-results"></div>
+<h2>Course &amp; Overview</h2>
+<a href="../index.html">Home</a>
+<a href="../preface.html">Preface</a>
+<a href="../syllabus-mapping.html">16-Week Syllabus Mapping</a>
+<h2>Chapters</h2>
+<a href="../chapters/01-multilevel-machines-and-evolution.html">1. Multilevel Machines And Evolution</a>
+<a href="../chapters/02-computer-systems-organization.html">2. Computer Systems Organization</a>
+<a href="../chapters/03-number-systems-and-floating-point.html">3. Number Systems And Floating Point</a>
+<a href="../chapters/04-digital-logic-level.html">4. Digital Logic Level</a>
+<a href="../chapters/05-microarchitecture-level.html">5. Microarchitecture Level</a>
+<a href="../chapters/06-instruction-set-architecture.html">6. Instruction Set Architecture</a>
+<a href="../chapters/07-operating-system-machine-level.html">7. Operating System Machine Level</a>
+<a href="../chapters/08-assembly-language-level.html">8. Assembly Language Level</a>
+<a href="../chapters/09-parallel-computer-architectures.html">9. Parallel Computer Architectures</a>
+<a href="../chapters/10-performance-analysis-and-modern-frontiers.html">10. Performance Analysis And Modern Frontiers</a>
+<h2>Hands-On Lab Manual</h2>
+<a href="../labs/week-01-lab.html">Week 1 Lab</a>
+<a href="../labs/week-02-lab.html">Week 2 Lab</a>
+<a href="../labs/week-03-lab.html">Week 3 Lab</a>
+<a href="../labs/week-04-lab.html">Week 4 Lab</a>
+<a href="../labs/week-05-lab.html">Week 5 Lab</a>
+<a href="../labs/week-06-lab.html">Week 6 Lab</a>
+<a href="../labs/week-07-lab.html">Week 7 Lab</a>
+<a href="../labs/week-09-lab.html">Week 9 Lab</a>
+<a href="../labs/week-10-lab.html">Week 10 Lab</a>
+<a href="../labs/week-11-lab.html">Week 11 Lab</a>
+<a href="../labs/week-12-lab.html">Week 12 Lab</a>
+<a href="../labs/week-13-lab.html">Week 13 Lab</a>
+<a href="../labs/week-14-lab.html">Week 14 Lab</a>
+<a href="../labs/week-15-lab.html">Week 15 Lab</a>
+<h2>Reference</h2>
+<a href="../appendices/appendix-a-lc3-reference.html">Appendix A Lc3 Reference</a>
+<a href="../appendices/appendix-b-logisim-and-toolchain.html">Appendix B Logisim And Toolchain</a>
+<a href="../appendices/appendix-c-boolean-identities-and-ieee754.html">Appendix C Boolean Identities And Ieee754</a>
+<a href="../glossary.html">Glossary</a>
+<a href="../references.html">References</a></nav>
+<main><h1>Chapter 9: Parallel Computer Architectures</h1>
+<h2>Learning Objectives</h2>
+<p>After completing this chapter, you will be able to:</p>
+<ul>
+<li>Classify parallel architectures across instruction-level (VLIW/superscalar), thread-level (SMT/multicore), data-level (SIMD/GPU), and distributed-memory message-passing systems.</li>
+<li>Contrast homogeneous chip multiprocessors (CMPs) with heterogeneous SoCs and hybrid performance/efficiency cores.</li>
+<li>Trace cache coherence state transitions using the MESI protocol and explain directory-based coherence and NUMA latency effects.</li>
+<li>Analyze modern chiplet-scale accelerators including NVIDIA Blackwell dual-die NV-HBI, HBM3E memory stacks, NVLink 5, and the open UCIe 3.0 die-to-die standard.</li>
+</ul>
+<h2>9.1 Taxonomy of On-Chip and System Parallelism</h2>
+<p>Modern throughput gains derive from overlapping work across multiple granularities simultaneously:</p>
+<ul>
+<li><strong>Instruction-Level Parallelism (ILP):</strong> Pipelining, superscalar dynamic dispatch, and <strong>VLIW</strong> (Very Long Instruction Word) designs such as TriMedia TM3260, where compilers statically pack multiple independent operations into a single wide instruction bundle.</li>
+<li><strong>Simultaneous Multithreading (SMT / Hyper-Threading):</strong> Replicates architectural register state (<code>PC</code>, GPRs, flags) while sharing execution units, L1/L2 caches, and issue slots across 2 hardware threads per core—converting memory-stall bubbles in one thread into useful progress for another.</li>
+<li><strong>Homogeneous Multicore (CMP):</strong> Places identical general-purpose cores on one die (or across chiplets) connected via ring or mesh networks-on-chip.</li>
+<li><strong>Heterogeneous SoCs:</strong> Integrates specialized accelerators—big/little efficiency cores, GPUs, neural processing units (NPUs), video codecs, and network processors—each tuned to distinct energy/throughput profiles.</li>
+</ul>
+<h2>9.2 Shared-Memory Multiprocessors and Cache Coherence</h2>
+<p>When multiple CPU cores share a single physical address space while keeping private L1/L2 caches, two cores can simultaneously cache the same memory line. If Core 0 modifies address <code>0x4000</code>, Core 1 must never read the stale old value.</p>
+<p><img class="diagram" src="../diagrams/charts/fig-09-01-mesi-coherence.svg" alt="Figure 9.1: MESI Cache Coherence States"></p>
+<p><em>Figure 9.1:</em> MESI cache coherence four-state protocol regulating read/write transitions across multicore private caches.</p>
+<h3>9.2.1 The MESI Protocol</h3>
+<p>The canonical <strong>MESI</strong> snooping protocol tags every cache line with one of four states:</p>
+<ul>
+<li><strong>Modified (<code>M</code>):</strong> Line is exclusive to this cache and <em>dirty</em> (differs from main memory); must be written back before eviction or supplied to another requester.</li>
+<li><strong>Exclusive (<code>E</code>):</strong> Line is exclusive to this cache and <em>clean</em> (matches memory); can silently transition to <code>M</code> on a local write without issuing a bus broadcast.</li>
+<li><strong>Shared (<code>S</code>):</strong> Line is <em>clean</em> and may reside in multiple caches; writes require an invalidation/read-for-ownership broadcast (<code>BusRdX</code>).</li>
+<li><strong>Invalid (<code>I</code>):</strong> Line contains stale/empty data and must be fetched on access.</li>
+</ul>
+<p><strong>False sharing</strong> occurs when two cores modify <em>unrelated</em> variables that happen to occupy the same 64-byte cache line—causing the line to ping-pong endlessly between <code>M</code> and <code>I</code> states and devastating multicore scaling. Padding hot per-thread counters to 64-byte boundaries eliminates false sharing completely.</p>
+<h3>9.2.2 NUMA and Directory Coherence</h3>
+<p>Bus-based snooping saturates beyond ~8–16 cores. Large servers split memory controllers across sockets or chiplets (<strong>Non-Uniform Memory Access, NUMA</strong>) and replace global snooping with <strong>directory-based coherence</strong> (recording which nodes cache each line) over coherent mesh/fabric protocols (AMD Infinity Fabric, Intel UPI, ARM AMBA CHI).</p>
+<h2>9.3 Message Passing, Clusters, and Grid/Warehouse-Scale Computing</h2>
+<p>At rack and datacenter scales, global cache coherence becomes prohibitively expensive. <strong>Multicomputers</strong> connect independent nodes—each with private DRAM—via high-bandwidth low-latency networks (InfiniBand, RoCEv2, Slingshot, NVLink fabrics). Software coordinates explicitly through <strong>message passing</strong> (such as <code>MPI</code>), trading transparent load/store sharing for near-linear scaling across thousands of nodes.</p>
+<p><strong>Warehouse-scale computers (WSCs)</strong> and scientific <strong>grid infrastructures</strong> add orchestration layers for scheduling, fault tolerance, resource telemetry, and power-capping across heterogeneous CPU/GPU fleets.</p>
+<h2>9.4 Chiplet Architectures, HBM3E, and UCIe 3.0</h2>
+<p>Leading-edge lithography scanners expose roughly <strong>26 mm × 33 mm (~858 mm²)</strong> in a single reticle field. Pushing transistor counts beyond ~100 billion on a single monolithic die crushes manufacturing yield because Poisson defect probability scales exponentially with area.</p>
+<p><img class="diagram" src="../diagrams/charts/fig-09-02-chiplet-blackwell.svg" alt="Figure 9.2: Chiplet-Scale Accelerator Architecture"></p>
+<p><em>Figure 9.2:</em> Dual-die chiplet accelerator architecture modeled on Blackwell NV-HBI and UCIe 3.0 packaging principles.</p>
+<p>Modern flagship processors and AI accelerators therefore adopt <strong>chiplets</strong> joined by advanced 2.5D/3D packaging:</p>
+<table><thead><tr><th>Technology</th><th>Key Verified Specs</th><th>Architectural Purpose</th></tr></thead><tbody>
+<tr><td><strong>NVIDIA Blackwell (B200)</strong></td><td>2 reticle dies, <strong>208B transistors</strong>, <strong>10 TB/s</strong> NV-HBI die-to-die, <strong>192 GB HBM3E @ 8 TB/s</strong></td><td>Software sees one coherent GPU via unified shared L2 &amp; memory space</td></tr>
+<tr><td><strong>Grace-Blackwell / NVL72</strong></td><td>NVLink-C2C <strong>900 GB/s</strong> CPU-GPU; NVLink 5 <strong>1.8 TB/s</strong> per GPU (72-GPU rack domain)</td><td>Eliminates PCIe bottleneck for large-model tensor parallelism</td></tr>
+<tr><td><strong>UCIe 3.0</strong> (Aug 2025)</td><td><strong>48 &amp; 64 GT/s</strong> across <code>UCIe-S</code> (2D organic) &amp; <code>UCIe-A</code> (2.5D silicon interposer)</td><td>Open industry standard for multi-vendor die-to-die interconnects</td></tr>
+</tbody></table>
+<p>Because the 10 TB/s die-to-die link on Blackwell <em>exceeds</em> its own 8 TB/s HBM3E memory bandwidth, dual dies behave seamlessly like a single giant GPU without forcing programmers to rewrite kernels.</p>
+<h2>Review Questions</h2>
+<ul>
+<li>Contrast VLIW static instruction scheduling against superscalar dynamic scheduling. Why does VLIW struggle with unpredictable cache-miss latencies?</li>
+<li>Trace what happens to cache line states across Core 0 and Core 1 in MESI when Core 0 reads <code>X</code>, Core 1 reads <code>X</code>, and then Core 0 writes <code>X</code>.</li>
+<li>Explain <strong>false sharing</strong> and describe a concrete C/C++ struct alignment technique to eliminate it.</li>
+<li>Why does a dual-die accelerator like NVIDIA Blackwell require die-to-die bandwidth faster than its aggregate HBM memory bandwidth?</li>
+<li>Compare <code>UCIe-S</code> (standard 2D organic substrate) and <code>UCIe-A</code> (2.5D silicon interposer) in bump pitch, reach, and bandwidth density.</li>
+</ul></main>
+<script>
+let IDX = [];
+fetch('../search-index.json').then(r=>r.json()).then(d=>IDX=d).catch(()=>{});
+function runSearch(q){
+  const el = document.getElementById('search-results');
+  q = (q||'').trim().toLowerCase();
+  if(!q){ el.innerHTML=''; return; }
+  const hits = IDX.filter(x => x.title.toLowerCase().includes(q) || x.body.toLowerCase().includes(q)).slice(0,6);
+  el.innerHTML = hits.map(h => `<a href="../${h.url}" style="background:#1e3a5f;margin:2px 0;">${h.title}</a>`).join('');
+}
+</script>
+</body></html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 6: The Instruction Set Architecture Level and LC-3 — Computer Architecture</title>
+<link rel="stylesheet" href="../style.css"></head>
+<body>
+<nav><input id="search" placeholder="Search chapters & labs..." oninput="runSearch(this.value)">
+<div id="search-results"></div>
+<h2>Course &amp; Overview</h2>
+<a href="../index.html">Home</a>
+<a href="../preface.html">Preface</a>
+<a href="../syllabus-mapping.html">16-Week Syllabus Mapping</a>
+<h2>Chapters</h2>
+<a href="../chapters/01-multilevel-machines-and-evolution.html">1. Multilevel Machines And Evolution</a>
+<a href="../chapters/02-computer-systems-organization.html">2. Computer Systems Organization</a>
+<a href="../chapters/03-number-systems-and-floating-point.html">3. Number Systems And Floating Point</a>
+<a href="../chapters/04-digital-logic-level.html">4. Digital Logic Level</a>
+<a href="../chapters/05-microarchitecture-level.html">5. Microarchitecture Level</a>
+<a href="../chapters/06-instruction-set-architecture.html">6. Instruction Set Architecture</a>
+<a href="../chapters/07-operating-system-machine-level.html">7. Operating System Machine Level</a>
+<a href="../chapters/08-assembly-language-level.html">8. Assembly Language Level</a>
+<a href="../chapters/09-parallel-computer-architectures.html">9. Parallel Computer Architectures</a>
+<a href="../chapters/10-performance-analysis-and-modern-frontiers.html">10. Performance Analysis And Modern Frontiers</a>
+<h2>Hands-On Lab Manual</h2>
+<a href="../labs/week-01-lab.html">Week 1 Lab</a>
+<a href="../labs/week-02-lab.html">Week 2 Lab</a>
+<a href="../labs/week-03-lab.html">Week 3 Lab</a>
+<a href="../labs/week-04-lab.html">Week 4 Lab</a>
+<a href="../labs/week-05-lab.html">Week 5 Lab</a>
+<a href="../labs/week-06-lab.html">Week 6 Lab</a>
+<a href="../labs/week-07-lab.html">Week 7 Lab</a>
+<a href="../labs/week-09-lab.html">Week 9 Lab</a>
+<a href="../labs/week-10-lab.html">Week 10 Lab</a>
+<a href="../labs/week-11-lab.html">Week 11 Lab</a>
+<a href="../labs/week-12-lab.html">Week 12 Lab</a>
+<a href="../labs/week-13-lab.html">Week 13 Lab</a>
+<a href="../labs/week-14-lab.html">Week 14 Lab</a>
+<a href="../labs/week-15-lab.html">Week 15 Lab</a>
+<h2>Reference</h2>
+<a href="../appendices/appendix-a-lc3-reference.html">Appendix A Lc3 Reference</a>
+<a href="../appendices/appendix-b-logisim-and-toolchain.html">Appendix B Logisim And Toolchain</a>
+<a href="../appendices/appendix-c-boolean-identities-and-ieee754.html">Appendix C Boolean Identities And Ieee754</a>
+<a href="../glossary.html">Glossary</a>
+<a href="../references.html">References</a></nav>
+<main><h1>Chapter 6: The Instruction Set Architecture Level and LC-3</h1>
+<h2>Learning Objectives</h2>
+<p>After completing this chapter, you will be able to:</p>
+<ul>
+<li>Evaluate instruction format design tradeoffs across fixed vs. variable lengths, opcode expansion, and orthogonality.</li>
+<li>Compare immediate, direct, register, register indirect, indexed, base-plus-offset, PC-relative, and stack addressing modes.</li>
+<li>Disassemble, trace, and write 16-bit LC-3 machine and assembly programs using condition codes (<code>N</code>, <code>Z</code>, <code>P</code>) and trap routines.</li>
+<li>Explain procedure call conventions, stack frames, recursion (Towers of Hanoi), coroutines, and interrupt handling.</li>
+<li>Contrast modern x86-64, ARMv9-A, and RISC-V RVA23 ISA ecosystems and ratified vector/hypervisor extensions.</li>
+</ul>
+<h2>6.1 ISA Design Criteria and Instruction Formats</h2>
+<p>The <strong>Instruction Set Architecture (ISA)</strong> is the formal contract separating software compilers from hardware microarchitectures. Key design dimensions include:</p>
+<ul>
+<li><strong>Word size &amp; data types:</strong> 8-, 16-, 32-, and 64-bit signed/unsigned integers, IEEE 754 floats, packed SIMD vectors, and pointers.</li>
+<li><strong>Instruction length:</strong> Fixed-length encodings (32-bit ARMv9, 32-bit RV64I, 16-bit LC-3) simplify parallel fetch and decode; variable-length encodings (x86-64, 1–15 bytes) maximize code density at the expense of decoder complexity.</li>
+<li><strong>Expanding opcodes:</strong> When fixed instruction bits are scarce, reserving an escape opcode lets rare zero- or one-operand instructions borrow address field bits for extra opcode capacity.</li>
+<li><strong>Orthogonality:</strong> An orthogonal ISA allows every instruction opcode to pair cleanly with every addressing mode and register, simplifying compiler code generation.</li>
+</ul>
+<p><img class="diagram" src="../diagrams/charts/fig-06-01-isa-formats.svg" alt="Figure 6.1: Instruction Formats Across ISA Families"></p>
+<p><em>Figure 6.1:</em> LC-3 16-bit instruction format alongside x86-64, ARMv9-A, and RISC-V RVA23 architecture profiles.</p>
+<h2>6.2 Addressing Modes</h2>
+<p>Addressing modes define how an instruction specifies its operand value or memory location:</p>
+<table><thead><tr><th>Addressing Mode</th><th>Effective Operand</th><th>Typical Use Case</th></tr></thead><tbody>
+<tr><td>Immediate</td><td><code>val = imm</code></td><td>Constants, loop bounds, small offsets</td></tr>
+<tr><td>Register Direct</td><td><code>val = R[r]</code></td><td>Fastest arithmetic/logic operations</td></tr>
+<tr><td>Register Indirect</td><td><code>val = Mem[R[r]]</code></td><td>Pointer dereferencing</td></tr>
+<tr><td>Base + Offset / Indexed</td><td><code>val = Mem[R[base] + disp]</code></td><td>Struct fields, array elements, stack locals</td></tr>
+<tr><td>PC-Relative</td><td><code>val = Mem[PC + off]</code></td><td>Position-independent code &amp; branches</td></tr>
+<tr><td>Memory Indirect</td><td><code>val = Mem[Mem[PC + off]]</code></td><td>Accessing distant global addresses</td></tr>
+</tbody></table>
+<h2>6.3 The LC-3 Educational ISA</h2>
+<p>The <strong>Little Computer 3 (LC-3)</strong> provides a clean 16-bit load-store ISA widely used to master machine-level execution. It exposes eight general-purpose 16-bit registers (<code>R0</code>–<code>R7</code>), a 16-bit <code>PC</code>, an Instruction Register (<code>IR</code>), and three mutually exclusive 1-bit condition codes (<code>N</code>, <code>Z</code>, <code>P</code>) updated whenever a value is written to a general-purpose register by <code>ADD</code>, <code>AND</code>, <code>NOT</code>, <code>LD</code>, <code>LDI</code>, <code>LDR</code>, or <code>LEA</code>.</p>
+<p><img class="diagram" src="../diagrams/charts/fig-06-02-lc3-memory-modes.svg" alt="Figure 6.2: LC-3 Memory Map and Addressing Modes"></p>
+<p><em>Figure 6.2:</em> LC-3 16-bit memory map regions and core instruction addressing modes.</p>
+<h3>6.3.1 Core LC-3 Opcodes</h3>
+<p>Bits <code>[15:12]</code> hold the 4-bit opcode (15 defined instructions + 1 reserved):</p>
+<ul>
+<li><strong>Operate:</strong> <code>ADD</code> (<code>0001</code>), <code>AND</code> (<code>0101</code>), <code>NOT</code> (<code>1001</code>). Bit <code>[5]</code> selects register (<code>0</code>) vs. sign-extended 5-bit immediate (<code>1</code>).</li>
+<li><strong>Data Movement:</strong> <code>LD</code> (<code>0010</code>), <code>LDI</code> (<code>1010</code>), <code>LDR</code> (<code>0110</code>), <code>LEA</code> (<code>1110</code>), <code>ST</code> (<code>0011</code>), <code>STI</code> (<code>1011</code>), <code>STR</code> (<code>0111</code>).</li>
+<li><strong>Control Flow:</strong> <code>BR[nzp]</code> (<code>0000</code>), <code>JMP</code>/<code>RET</code> (<code>1100</code>), <code>JSR</code>/<code>JSRR</code> (<code>0100</code>), <code>TRAP</code> (<code>1111</code>), <code>RTI</code> (<code>1000</code>).</li>
+</ul>
+<h3>6.3.2 Disassembly and Fetch-Decode-Execute Trace Example</h3>
+<p>Suppose memory holds these LC-3 instructions starting at <code>0x3000</code>:</p>
+<pre><code>0x3000: 0x20FF   ; 0010 000 011111111 -&gt; LD R0, PC + 0xFF (loads M[0x3100])
+0x3001: 0x22FF   ; 0010 001 011111111 -&gt; LD R1, PC + 0xFF (loads M[0x3101])
+0x3002: 0x1401   ; 0001 010 000 000 001 -&gt; ADD R2, R0, R1
+0x3003: 0xF025   ; 1111 0000 00100101 -&gt; TRAP x25 (HALT)</code></pre>
+<p>Remember that LC-3 increments <code>PC</code> <strong>during fetch</strong> before evaluating PC-relative offsets: when executing <code>0x3000</code>, <code>PC</code> is already <code>0x3001</code>, so <code>0x3001 + 0xFF = 0x3100</code>!</p>
+<h2>6.4 Flow of Control, Procedures, Coroutines, and Interrupts</h2>
+<ul>
+<li><strong>Condition codes &amp; branching:</strong> High-level <code>if/else</code> and <code>while</code> loops lower to arithmetic comparisons followed by conditional branch instructions (<code>BRn</code>, <code>BRz</code>, <code>BRp</code>, or x86 <code>JE</code>/<code>JNE</code>/<code>JL</code>).</li>
+<li><strong>Procedures &amp; stack frames:</strong> Calling a function pushes a return address (or saves link register <code>LR</code>/<code>R7</code>/<code>ra</code>), caller/callee-saved registers, and local variables into an activation record (stack frame). Recursive algorithms such as <strong>Towers of Hanoi</strong> rely directly on independent stack frames for every activation depth.</li>
+<li><strong>Coroutines:</strong> Unlike strict caller-callee subroutines, coroutines preserve execution context and <code>yield</code> control symmetrically—the conceptual precursor to modern <code>async</code>/<code>await</code> tasks.</li>
+<li><strong>Interrupts &amp; Traps:</strong> Asynchronous hardware events (timers, keyboards, NVMe completion) suspend normal flow, save <code>PC</code> and <code>PSW</code>, vector into a kernel handler, and restore exact state via <code>RTI</code>/<code>IRET</code>.</li>
+</ul>
+<h2>6.5 Modern ISA Comparison: x86-64, ARMv9, and RISC-V RVA23</h2>
+<p>In October 2024, RISC-V International ratified the <strong>RVA23 Profile</strong> (<code>RVA23U64</code> / <code>RVA23S64</code>), aligning 64-bit Linux and Android application processors around a guaranteed binary baseline—and in December 2026, RISC-V ISA manuals were ratified as <strong>ISO/IEC 26791</strong> international standards.</p>
+<table><thead><tr><th>Feature</th><th>x86-64</th><th>ARMv9-A</th><th>RISC-V RVA23</th></tr></thead><tbody>
+<tr><td>Licensing</td><td>Proprietary (Intel/AMD cross-license)</td><td>Proprietary ISA / architectural license</td><td>Open, royalty-free standard</td></tr>
+<tr><td>Register File</td><td>16 GPRs (+ APX expansion)</td><td>31 GPRs + SP/ZR</td><td>31 GPRs + hardwired zero <code>x0</code></td></tr>
+<tr><td>Mandatory Vector SIMD</td><td>SSE/AVX2 (AVX-512 varies)</td><td>NEON / SVE2</td><td>Mandatory Vector (<code>V</code>) &amp; Vector Crypto</td></tr>
+<tr><td>Virtualization</td><td>Intel VT-x / AMD-V</td><td>Virtualization Extensions (<code>EL2</code>)</td><td>Mandatory Hypervisor (<code>H</code>) extension</td></tr>
+</tbody></table>
+<h2>Review Questions</h2>
+<ul>
+<li>Decode the LC-3 instruction <code>0x1680</code> into binary, identify the opcode and operand fields, and write its assembly mnemonic.</li>
+<li>Explain why PC-relative addressing in LC-3 computes <code>target = (PC + 1) + sext(offset9)</code> rather than <code>PC + sext(offset9)</code>.</li>
+<li>What distinguishes a coroutine from a standard nested subroutine call in terms of stack lifetime and control transfer?</li>
+<li>Why does <code>RVA23</code> mandate both the Vector (<code>V</code>) extension and vector cryptography rather than keeping scalar crypto extensions as optional?</li>
+<li>Contrast the strengths of fixed-length 32-bit encodings against variable-length encodings for both superscalar decoder complexity and instruction-cache footprint.</li>
+</ul></main>
+<script>
+let IDX = [];
+fetch('../search-index.json').then(r=>r.json()).then(d=>IDX=d).catch(()=>{});
+function runSearch(q){
+  const el = document.getElementById('search-results');
+  q = (q||'').trim().toLowerCase();
+  if(!q){ el.innerHTML=''; return; }
+  const hits = IDX.filter(x => x.title.toLowerCase().includes(q) || x.body.toLowerCase().includes(q)).slice(0,6);
+  el.innerHTML = hits.map(h => `<a href="../${h.url}" style="background:#1e3a5f;margin:2px 0;">${h.title}</a>`).join('');
+}
+</script>
+</body></html>

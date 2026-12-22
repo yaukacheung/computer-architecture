@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="315" viewBox="0 0 760 315">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/></marker><marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0369A1"/></marker></defs>
+<style>
+  text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }
+  .title { font-size: 16px; font-weight: 700; fill: #0F172A; }
+  .subtitle { font-size: 11px; fill: #475569; }
+  .label { font-size: 12px; font-weight: 600; fill: #0F172A; }
+  .small { font-size: 10.5px; fill: #334155; }
+  .mono { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 10.5px; fill: #0F172A; }
+  .white { fill: #FFFFFF; font-size: 11.5px; font-weight: 600; }
+</style>
+<rect x="0" y="0" width="760" height="315" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+<text x="24" y="30" class="title">Figure 7.1: Virtual Memory Translation and TLB</text>
+<text x="24" y="48" class="subtitle">Translating 48-bit virtual addresses into 4 KiB physical page frames with hardware protection</text>
+<text x="30" y="88" class="label">48-bit Canonical Virtual Address Translation (4-Level Paging)</text>
+<rect x="30" y="100" width="115" height="48" rx="6" fill="#F3E8FF" stroke="#7C3AED" stroke-width="1.5"/><text x="87.5" y="128.0" text-anchor="middle" class="label">PML4 (9b)</text>
+<rect x="150" y="100" width="115" height="48" rx="6" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5"/><text x="207.5" y="128.0" text-anchor="middle" class="label">PDPT (9b)</text>
+<rect x="270" y="100" width="115" height="48" rx="6" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5"/><text x="327.5" y="128.0" text-anchor="middle" class="label">PD (9b)</text>
+<rect x="390" y="100" width="115" height="48" rx="6" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5"/><text x="447.5" y="128.0" text-anchor="middle" class="label">PT (9b)</text>
+<rect x="510" y="100" width="220" height="48" rx="6" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/><text x="620.0" y="128.0" text-anchor="middle" class="label">Page Offset (12b = 4 KiB)</text>
+<rect x="30" y="185" width="210" height="74" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/><text x="135.0" y="217.0" text-anchor="middle" class="label">TLB (Fast Cache)</text><text x="135.0" y="234.0" text-anchor="middle" class="small">VPN → PPN in 1 cycle</text>
+<rect x="290" y="185" width="210" height="74" rx="6" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5"/><text x="395.0" y="217.0" text-anchor="middle" class="label">Page Table Walk</text><text x="395.0" y="234.0" text-anchor="middle" class="small">On TLB miss (CR3/TTBR0)</text>
+<rect x="550" y="185" width="180" height="74" rx="6" fill="#ECFDF5" stroke="#059669" stroke-width="1.5"/><text x="640.0" y="217.0" text-anchor="middle" class="label">Physical Address</text><text x="640.0" y="234.0" text-anchor="middle" class="small">PPN || Page Offset</text>
+<line x1="240" y1="222" x2="290" y2="222" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+<line x1="500" y1="222" x2="550" y2="222" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="265" y="212" text-anchor="middle" class="small">Miss</text>
+<text x="380" y="288" text-anchor="middle" class="small">Page Fault (Present = 0) → Trap to OS Kernel → Swap from NVMe/Disk → Update PTE &amp; Retry</text>
+</svg>

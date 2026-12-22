@@ -1,0 +1,11 @@
+# Private instructor solutions, rubrics, and exam banks
+instructor/
+
+# OS and editor artifacts
+.DS_Store
+Thumbs.db
+~$*
+__pycache__/
+*.pyc
+*.tmp
+*.swp

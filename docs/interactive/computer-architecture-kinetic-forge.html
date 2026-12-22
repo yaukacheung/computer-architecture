@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Computer Architecture — Kinetic System Forge (7 Hardware Machines)</title>
+<style>
+  :root {
+    --bg: #0b101b;
+    --panel: #121a2b;
+    --panel-2: #182338;
+    --border: #253452;
+    --text: #e6eefc;
+    --muted: #93a6c8;
+    --accent: #38bdf8;
+    --accent-2: #f59e0b;
+    --ok: #22c55e;
+    --danger: #ef4444;
+    --stage-bg: radial-gradient(circle at 50% 40%, #17243d 0%, #0a0f1a 78%);
+    --grid-stroke: rgba(148, 163, 184, 0.09);
+  }
+  [data-theme="light"] {
+    --bg: #f4f6fa;
+    --panel: #ffffff;
+    --panel-2: #edf2f8;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #475569;
+    --accent: #0284c7;
+    --accent-2: #d97706;
+    --ok: #16a34a;
+    --danger: #dc2626;
+    --stage-bg: radial-gradient(circle at 50% 40%, #ffffff 0%, #e4edf8 82%);
+    --grid-stroke: rgba(15, 23, 42, 0.08);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  .shell { max-width: 1400px; margin: 0 auto; padding: 14px 18px 26px; display: grid; gap: 12px; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 13px 18px;
+  }
+  .fig-badge {
+    display: inline-block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px;
+    letter-spacing: 0.1em; padding: 3px 8px; border-radius: 999px;
+    background: rgba(56, 189, 248, 0.15); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.35);
+    margin-bottom: 4px;
+  }
+  h1 { margin: 0; font-size: 19px; font-weight: 700; }
+  .subtitle { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+  .header-actions { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+  .machine-tabs { display: flex; flex-wrap: wrap; gap: 7px; }
+  .tab-btn {
+    background: var(--panel); color: var(--muted); border: 1px solid var(--border); border-radius: 9px;
+    padding: 7px 12px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s ease;
+  }
+  .tab-btn:hover { border-color: var(--accent); color: var(--text); }
+  .tab-btn.active { background: rgba(56, 189, 248, 0.16); border-color: var(--accent); color: var(--accent); }
+  .btn {
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px;
+    padding: 6.5px 11px; font-size: 12px; font-weight: 600; cursor: pointer;
+    transition: transform 0.12s ease, border-color 0.15s ease;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn:active { transform: translateY(1px); }
+  .btn.primary { background: var(--accent); color: #06131f; border-color: transparent; }
+  .btn.warn { background: var(--accent-2); color: #1f1302; border-color: transparent; }
+  .btn.danger { background: rgba(239, 68, 68, 0.16); color: var(--danger); border-color: rgba(239, 68, 68, 0.45); }
+  .workspace { display: grid; grid-template-columns: minmax(0, 1.88fr) minmax(300px, 1fr); gap: 14px; align-items: start; }
+  @media (max-width: 980px) { .workspace { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+  .stage-wrap { position: relative; background: var(--stage-bg); border-bottom: 1px solid var(--border); }
+  svg#machine-svg { display: block; width: 100%; height: auto; user-select: none; }
+  .iso-part { cursor: pointer; transition: filter 0.18s ease; }
+  .iso-part:hover { filter: brightness(1.1); }
+  .iso-part.selected { filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.72)); }
+  .conduit-flow { stroke-dasharray: 7 11; animation: flowDash 0.95s linear infinite; }
+  .pulse-dot { animation: pulseGlow 1.4s ease-in-out infinite; }
+  @keyframes flowDash { to { stroke-dashoffset: -36; } }
+  @keyframes pulseGlow { 0%,100% { opacity: 0.45; } 50% { opacity: 1; } }
+  .transport { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 11px 15px; }
+  .transport-group { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+  .speed-label { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .step-banner {
+    padding: 11px 15px; background: var(--panel-2); border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  }
+  .step-title { font-size: 13.5px; font-weight: 700; color: var(--accent); }
+  .step-caption { font-size: 12.5px; color: var(--text); margin-top: 2px; }
+  .sidebar { display: grid; gap: 12px; }
+  .section { padding: 13px 15px; }
+  .section-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); margin: 0 0 9px; font-weight: 700; }
+  .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 7px; }
+  .metric-box { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
+  .metric-val { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 18px; font-weight: 700; }
+  .metric-lbl { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+  .trigger-grid { display: flex; flex-wrap: wrap; gap: 7px; }
+  .inspector-box { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 12.5px; }
+  .inspector-name { font-weight: 700; color: var(--accent); margin-bottom: 3px; }
+  .inspector-meta { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; color: var(--muted); margin-top: 6px; }
+  .trace-log { max-height: 155px; overflow-y: auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; display: grid; gap: 5px; }
+  .trace-row { background: var(--panel-2); border-left: 3px solid var(--accent); padding: 4.5px 8px; border-radius: 4px; }
+  .trace-row.ok { border-left-color: var(--ok); }
+  .trace-row.warn { border-left-color: var(--accent-2); }
+  .trace-row.fail { border-left-color: var(--danger); }
+  .kbd-hint { font-size: 11px; color: var(--muted); text-align: right; padding: 0 4px; }
+  kbd { background: var(--panel-2); border: 1px solid var(--border); border-radius: 4px; padding: 1px 5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; }
+  @media (prefers-reduced-motion: reduce) { .conduit-flow, .pulse-dot { animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div>
+      <span class="fig-badge" id="fig-badge">FIG. 01 · KSF</span>
+      <h1 id="machine-title">Computer Architecture Kinetic System Forge</h1>
+      <p class="subtitle" id="machine-subtitle"></p>
+    </div>
+    <div class="header-actions">
+      <button class="btn" id="btn-lang">EN / 繁中</button>
+      <button class="btn" id="btn-theme">Theme</button>
+      <button class="btn" id="btn-export-svg">Export SVG</button>
+      <button class="btn" id="btn-export-json">Export JSON</button>
+    </div>
+  </header>
+
+  <div class="machine-tabs" id="machine-tabs"></div>
+
+  <div class="workspace">
+    <div class="card">
+      <div class="stage-wrap">
+        <svg id="machine-svg" role="img" aria-label="Interactive isometric computer architecture hardware simulator"></svg>
+      </div>
+      <div class="transport">
+        <div class="transport-group">
+          <button class="btn primary" id="btn-play">▶ Play</button>
+          <button class="btn" id="btn-prev">◀ Step</button>
+          <button class="btn" id="btn-next">Step ▶</button>
+          <button class="btn" id="btn-reset">↺ Reset</button>
+        </div>
+        <div class="transport-group">
+          <label class="speed-label" for="speed-slider">
+            <span id="lbl-speed">Speed</span>
+            <input type="range" id="speed-slider" min="0.5" max="2.5" step="0.25" value="1" />
+            <span id="speed-val">1.0x</span>
+          </label>
+        </div>
+      </div>
+      <div class="step-banner" aria-live="polite">
+        <div>
+          <div class="step-title" id="step-title">Ready</div>
+          <div class="step-caption" id="step-caption">Click any trigger or press Play to run the machine.</div>
+        </div>
+        <div style="font-family:ui-monospace,monospace;font-size:12px;color:var(--muted);" id="step-counter">0 / 0</div>
+      </div>
+    </div>
+
+    <div class="sidebar">
+      <div class="card section">
+        <h2 class="section-title" id="hdr-metrics">Live Telemetry</h2>
+        <div class="metrics-grid" id="metrics-grid"></div>
+      </div>
+      <div class="card section">
+        <h2 class="section-title" id="hdr-triggers">Live Triggers &amp; Scenarios</h2>
+        <div class="trigger-grid" id="trigger-grid"></div>
+        <div class="trigger-grid" id="scenario-grid" style="margin-top:8px;"></div>
+      </div>
+      <div class="card section">
+        <h2 class="section-title" id="hdr-inspector">Component Inspector</h2>
+        <div class="inspector-box">
+          <div class="inspector-name" id="insp-name">Click any isometric hardware unit</div>
+          <div id="insp-role">Select a mechanism on the stage to inspect its hardware role and 3D bounds.</div>
+          <div class="inspector-meta" id="insp-meta"></div>
+        </div>
+      </div>
+      <div class="card section">
+        <h2 class="section-title" id="hdr-trace">Event Trace Log</h2>
+        <div class="trace-log" id="trace-log"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="kbd-hint">
+    Shortcuts: <kbd>Space</kbd> Play/Pause · <kbd>←</kbd>/<kbd>→</kbd> Step · <kbd>R</kbd> Reset · <kbd>L</kbd> EN/繁中
+  </div>
+</div>
+
+<script>
+const MACHINES = [
+  {
+    id: "hamming-ecc-engine",
+    tab: { en: "1. Hamming ECC", zh: "1. 漢明碼 ECC" },
+    figure: "FIG. 01 · CH. 2–3 DATA & ECC",
+    title: { en: "Hamming (12,8) ECC & Syndrome Repair Unit", zh: "漢明碼 (12,8) 檢錯與單錯修正引擎" },
+    subtitle: {
+      en: "Isometric memory channel computing P1/P2/P4/P8 parity bits, detecting single-bit flips, and correcting DRAM errors",
+      zh: "等角記憶體通道：計算 P1/P2/P4/P8 同位元、偵測單位元翻轉並即時修正 DRAM 錯誤"
+    },
+    stage: { width: 960, height: 540, origin_x: 480, origin_y: 274, scale: 23 },
+    initial_state: { clean_words: 0, repaired: 0, faults_injected: 0, parity_bits: 4, capacity: 6 },
+    metrics: [
+      { key: "clean_words", label: { en: "Clean Words", zh: "正確字組" }, unit: "" },
+      { key: "repaired", label: { en: "SEC Fixed", zh: "已修正錯誤" }, unit: "" },
+      { key: "faults_injected", label: { en: "Bit Flips", zh: "注入翻轉" }, unit: "" },
+      { key: "parity_bits", label: { en: "Parity Check", zh: "同位元數" }, unit: "/4" }
+    ],
+    parts: [
+      { id: "byte_in", kind: "ic_dip", x: -6.0, y: 0.4, z: 0.0, w: 2.0, d: 2.0, h: 1.3, palette: "steel",
+        label: { en: "8-Bit Data Bus", zh: "8-Bit 資料匯流排" },
+        role: { en: "Supplies raw 8-bit payload bytes (D1..D8) in little- or big-endian order for ECC protection.", zh: "提供原始 8 位元資料 (D1..D8)，支援大端或小端位元組排列。" } },
+      { id: "parity_gen", kind: "ecc_matrix", x: -3.2, y: -2.4, z: 0.3, w: 2.0, d: 2.0, h: 1.6, palette: "cobalt",
+        label: { en: "P1/P2/P4/P8 Matrix", zh: "P1–P8 同位矩陣" },
+        role: { en: "Inserts even-parity check bits at power-of-two slots (1, 2, 4, 8) to form a 12-bit Hamming codeword.", zh: "於 2 的次方位置 (1,2,4,8) 插入偶同位元形成 12 位元漢明碼。" } },
+      { id: "syndrome_hopper", kind: "hopper", x: -0.6, y: -1.4, z: 0.0, w: 2.6, d: 2.6, h: 3.0, palette: "brass", fill_state_key: "parity_bits", fill_max: 4,
+        label: { en: "Syndrome Checker", zh: "校正子檢測槽" },
+        role: { en: "Recomputes [P8 P4 P2 P1]₂. Syndrome 0000 passes cleanly; nonzero value gives exact bit position to flip.", zh: "重算 [P8 P4 P2 P1]₂，0000 代表無誤，非零值直接指出錯誤位元位置。" } },
+      { id: "clean_out", kind: "hbm_stack", x: 3.6, y: -1.6, z: 0.0, w: 2.1, d: 2.0, h: 2.2, palette: "teal",
+        label: { en: "ECC DRAM Output", zh: "ECC 記憶體輸出" },
+        role: { en: "Delivers verified 8-bit data word to CPU caches with zero silent data corruption.", zh: "將驗證或修正後的資料安全送往 CPU 快取。" } },
+      { id: "flip_chute", kind: "chute", x: 2.6, y: 2.4, z: 0.0, w: 2.1, d: 1.8, h: 1.4, palette: "coral",
+        label: { en: "Bit-Flip Repair", zh: "錯誤翻轉修復槽" },
+        role: { en: "Single-bit error location is inverted back to its original state using syndrome decoding.", zh: "依據校正子編號將翻轉位元反相還原。" } }
+    ],
+    conduits: [
+      { id: "ecc_in", from_part: "byte_in", to_part: "parity_gen", color: "#94a3b8" },
+      { id: "ecc_gen", from_part: "parity_gen", to_part: "syndrome_hopper", color: "#38bdf8" },
+      { id: "ecc_ok", from_part: "syndrome_hopper", to_part: "clean_out", color: "#2dd4bf" },
+      { id: "ecc_fix", from_part: "syndrome_hopper", to_part: "flip_chute", color: "#fb7185" }
+    ],
+    triggers: [
+      { id: "send_clean", label: { en: "Send Clean Byte", zh: "傳送正確位元組" }, style: "primary",
+        action: (s) => { s.clean_words++; s.parity_bits = 4; return { c: "ecc_ok", m: "Syndrome = 0000₂ (no error)", k: "ok" }; } },
+      { id: "inject_flip", label: { en: "Flip Bit #6 & Repair", zh: "翻轉第6位並修正" }, style: "danger",
+        action: (s) => { s.faults_injected++; s.repaired++; s.parity_bits = 2; return { c: "ecc_fix", m: "Syndrome = 0110₂ (bit 6 inverted & repaired)", k: "warn" }; } },
+      { id: "recompute", label: { en: "Recompute Parity", zh: "重算同位元" }, style: "warn",
+        action: (s) => { s.parity_bits = 4; return { c: "ecc_gen", m: "All 4 Hamming check bits verified", k: "ok" }; } }
+    ],
+    scenarios: [
+      { id: "cosmic_ray", label: { en: "Cosmic Ray Burst", zh: "宇宙射線干擾" }, actions: ["send_clean", "inject_flip", "recompute", "send_clean"] }
+    ],
+    steps: [
+      { title: { en: "1. Insert Power-of-Two Parity", zh: "1. 插入偶同位元" }, caption: { en: "P1, P2, P4, and P8 cover overlapping binary bit-index masks across the 12-bit codeword.", zh: "P1、P2、P4、P8 各自涵蓋不同二進位遮罩位置。" }, hl: ["byte_in", "parity_gen"], act: "recompute" },
+      { title: { en: "2. Syndrome = 0000 Passes", zh: "2. 校正子為 0000 放行" }, caption: { en: "Zero parity mismatches route the verified data straight to ECC DRAM output.", zh: "四組檢查皆符合偶同位時直接送往記憶體輸出。" }, hl: ["syndrome_hopper", "clean_out"], act: "send_clean" },
+      { title: { en: "3. Single-Bit Error Localization", zh: "3. 定位並修復單位元錯誤" }, caption: { en: "A flip at bit 6 flags P2 and P4 (0110₂ = 6), inverting bit 6 back cleanly.", zh: "第 6 位翻轉時觸發 P2 與 P4 (0110₂ = 6)，反相還原。" }, hl: ["syndrome_hopper", "flip_chute"], act: "inject_flip" }
+    ]
+  },
+  {
+    id: "digital-logic-alu",
+    tab: { en: "2. Digital Logic & ALU", zh: "2. 數位邏輯與 ALU" },
+    figure: "FIG. 02 · CH. 4 DIGITAL LOGIC",
+    title: { en: "Combinational ALU, 7-Segment & D Flip-Flop", zh: "組合邏輯 ALU、七段顯示器與 D 正反器" },
+    subtitle: {
+      en: "Isometric CMOS gate array feeding K-map BCD decoder, ripple/CLA adder, edge-triggered D FF, and 7-segment LED",
+      zh: "等角 CMOS 閘陣列驅動卡諾圖 BCD 解碼器、加法器、邊緣觸發 D 正反器與七段顯示器"
+    },
+    stage: { width: 960, height: 540, origin_x: 480, origin_y: 274, scale: 23 },
+    initial_state: { ops: 0, digit: 4, overflows: 0, clk_edges: 0, capacity: 9 },
+    metrics: [
+      { key: "digit", label: { en: "BCD Digit", zh: "BCD 數值" }, unit: "/9" },
+      { key: "ops", label: { en: "ALU Ops", zh: "ALU 運算" }, unit: "" },
+      { key: "clk_edges", label: { en: "CLK ↑ Edges", zh: "時脈正緣" }, unit: "" },
+      { key: "overflows", label: { en: "Overflows", zh: "溢位次數" }, unit: "" }
+    ],
+    parts: [
+      { id: "cmos_in", kind: "ic_dip", x: -6.0, y: 0.4, z: 0.0, w: 2.0, d: 2.0, h: 1.2, palette: "steel",
+        label: { en: "4-bit Input Pins", zh: "4-Bit 輸入接腳" },
+        role: { en: "Feeds packed BCD inputs (0000–1001) or signed operands into combinational gates.", zh: "輸入 4 位元 BCD 編碼或有號數運算元至組合邏輯閘。" } },
+      { id: "kmap_mux", kind: "ecc_matrix", x: -3.2, y: -2.4, z: 0.2, w: 2.0, d: 2.0, h: 1.5, palette: "cobalt",
+        label: { en: "K-Map / 3-8 Decoder", zh: "卡諾圖/解碼器" },
+        role: { en: "Minimized SOP logic using don't cares (1010–1111) to shrink gate depth and propagation delay.", zh: "利用無關項簡化積項和邏輯，降低閘延遲。" } },
+      { id: "alu_core", kind: "cpu_die", x: -0.6, y: -1.4, z: 0.0, w: 2.5, d: 2.5, h: 1.9, palette: "brass",
+        label: { en: "CLA Adder / ALU", zh: "先行進位 ALU" },
+        role: { en: "Computes sum/logic in O(log n) using Generate (G) and Propagate (P) carry-lookahead logic.", zh: "透過產生/傳遞訊號以 O(log n) 深度完成高速加減。" } },
+      { id: "seven_seg", kind: "seg_display", x: 3.6, y: -1.6, z: 0.0, w: 2.0, d: 1.8, h: 2.4, palette: "teal",
+        label: { en: "7-Segment LED", zh: "七段 LED 顯示" },
+        role: { en: "Drives segments z1–z7 directly from minimized Boolean decoder outputs.", zh: "依據簡化後的布林函數直接點亮 z1–z7 燈段。" } },
+      { id: "dff_latch", kind: "chute", x: 2.6, y: 2.4, z: 0.0, w: 2.0, d: 1.8, h: 1.4, palette: "coral",
+        label: { en: "Overflow / D-FF", zh: "溢位/D正反器" },
+        role: { en: "Captures state cleanly on CLK ↑ edge and flags signed overflow when C_in(MSB) ≠ C_out(MSB).", zh: "於時脈正緣鎖存輸出，當最高位進位不一致時標記溢位。" } }
+    ],
+    conduits: [
+      { id: "dl_in", from_part: "cmos_in", to_part: "kmap_mux", color: "#94a3b8" },
+      { id: "dl_dec", from_part: "kmap_mux", to_part: "alu_core", color: "#60a5fa" },
+      { id: "dl_led", from_part: "alu_core", to_part: "seven_seg", color: "#2dd4bf" },
+      { id: "dl_ovf", from_part: "alu_core", to_part: "dff_latch", color: "#fb7185" }
+    ],
+    triggers: [
+      { id: "add_one", label: { en: "ALU +1 & Latch CLK↑", zh: "ALU +1 並觸發正緣" }, style: "primary",
+        action: (s) => { s.ops++; s.clk_edges++; s.digit = (s.digit + 1) % 10; return { c: "dl_led", m: `CLK↑ latched BCD digit = ${s.digit}`, k: "ok" }; } },
+      { id: "toggle_bcd", label: { en: "Run K-Map Minimize", zh: "執行卡諾圖化簡" }, style: "warn",
+        action: (s) => { s.ops++; return { c: "dl_dec", m: "Don't-care cells (1010–1111) merged", k: "warn" }; } },
+      { id: "force_ovf", label: { en: "Signed Overflow Test", zh: "有號數溢位測試" }, style: "danger",
+        action: (s) => { s.overflows++; s.clk_edges++; return { c: "dl_ovf", m: "01 (+1) + 01 (+1) -> OF=1!", k: "fail" }; } }
+    ],
+    scenarios: [
+      { id: "count_seq", label: { en: "Count 4 Steps", zh: "連續計數 4 次" }, actions: ["add_one", "add_one", "add_one", "add_one"] }
+    ],
+    steps: [
+      { title: { en: "1. K-Map Decoder Reduction", zh: "1. 卡諾圖化簡" }, caption: { en: "Gray-code adjacency minimizes Boolean expressions for seven-segment driver outputs z1–z7.", zh: "格雷碼相鄰群組可最小化七段顯示器控制邏輯。" }, hl: ["cmos_in", "kmap_mux"], act: "toggle_bcd" },
+      { title: { en: "2. Carry-Lookahead ALU + CLK↑", zh: "2. 先行進位運算與鎖存" }, caption: { en: "Edge-triggered D flip-flops capture the ALU sum strictly on the rising clock edge.", zh: "正緣觸發 D 正反器僅於時脈上升瞬間更新輸出。" }, hl: ["alu_core", "seven_seg"], act: "add_one" },
+      { title: { en: "3. Signed Overflow Flag", zh: "3. 有號溢位偵測" }, caption: { en: "Adding two positive operands yielding a negative MSB trips the OF flag.", zh: "兩個正數相加結果為負時立即觸發溢位旗標。" }, hl: ["alu_core", "dff_latch"], act: "force_ovf" }
+    ]
+  },
+  {
+    id: "pipeline-hazard-guard",
+    tab: { en: "3. Pipeline & Hazards", zh: "3. 管線與危害" },
+    figure: "FIG. 03 · CH. 5 MICROARCHITECTURE",
+    title: { en: "5-Stage CPU Pipeline & Hazard Guard", zh: "五級 CPU 指令管線與危害防護器" },
+    subtitle: {
+      en: "Isometric IF -> ID -> EX -> MEM -> WB datapath with forwarding bypass pipe and branch-mispredict flush chute",
+      zh: "等角 IF -> ID -> EX -> MEM -> WB 資料路徑，具備前遞旁路管線與分支預測失敗沖洗槽"
+    },
+    stage: { width: 960, height: 540, origin_x: 480, origin_y: 268, scale: 23.5 },
+    initial_state: { committed: 0, stalls: 0, flushes: 0, queue: 4, capacity: 6 },
+    metrics: [
+      { key: "committed", label: { en: "Committed", zh: "已提交指令" }, unit: "" },
+      { key: "stalls", label: { en: "Stall Cycles", zh: "停頓週期" }, unit: "" },
+      { key: "flushes", label: { en: "Flushes", zh: "沖洗次數" }, unit: "" },
+      { key: "queue", label: { en: "ROB Occupancy", zh: "ROB 緩衝" }, unit: "/6" }
+    ],
+    parts: [
+      { id: "if_stage", kind: "cpu_die", x: -6.2, y: -1.0, z: 0.2, w: 2.0, d: 2.0, h: 1.5, palette: "cobalt",
+        label: { en: "IF Fetch / BTB", zh: "IF 取指/BTB" },
+        role: { en: "Reads instructions from L1I cache and queries the 2-bit Branch Target Buffer (BTB).", zh: "從 L1I 快取讀取指令並查詢 2-bit 分支目標緩衝區。" } },
+      { id: "id_stage", kind: "ic_dip", x: -3.4, y: -1.0, z: 0.0, w: 2.0, d: 2.0, h: 1.3, palette: "steel",
+        label: { en: "ID Decode/Rename", zh: "ID 解碼/重命名" },
+        role: { en: "Dual 4-wide x86/RISC decode banks + register renaming remove WAR/WAW false hazards.", zh: "雙四寬解碼器與暫存器重命名消除 WAR/WAW 假性危害。" } },
+      { id: "ex_hopper", kind: "hopper", x: -0.6, y: -1.5, z: 0.0, w: 2.6, d: 2.6, h: 3.0, palette: "brass", fill_state_key: "queue", fill_max: 6,
+        label: { en: "EX ALU & ROB", zh: "EX 運算/ROB" },
+        role: { en: "Executes arithmetic/branch resolution and tracks in-flight µops inside the Reorder Buffer (ROB).", zh: "執行 ALU 運算與分支判定，並在重排序緩衝區追蹤在途指令。" } },
+      { id: "mem_wb", kind: "hbm_stack", x: 3.5, y: -1.5, z: 0.0, w: 2.1, d: 2.0, h: 2.1, palette: "teal",
+        label: { en: "MEM/WB Commit", zh: "MEM/WB 提交" },
+        role: { en: "Accesses L1D cache and commits instructions strictly in order for precise exceptions.", zh: "存取 L1D 快取並嚴格依序提交指令以維持精確例外。" } },
+      { id: "flush_chute", kind: "chute", x: 2.5, y: 2.3, z: 0.0, w: 2.1, d: 1.8, h: 1.5, palette: "coral",
+        label: { en: "Flush Spill Chute", zh: "沖洗排放槽" },
+        role: { en: "Discards speculative µops immediately when a conditional branch mispredicts or faults.", zh: "當分支預測失敗或發生例外時，立即丟棄推測微指令。" } }
+    ],
+    conduits: [
+      { id: "p_if_id", from_part: "if_stage", to_part: "id_stage", color: "#60a5fa" },
+      { id: "p_id_ex", from_part: "id_stage", to_part: "ex_hopper", color: "#94a3b8" },
+      { id: "p_ex_wb", from_part: "ex_hopper", to_part: "mem_wb", color: "#2dd4bf" },
+      { id: "p_bypass", from_part: "ex_hopper", to_part: "id_stage", color: "#fbbf24" },
+      { id: "p_flush", from_part: "ex_hopper", to_part: "flush_chute", color: "#fb7185" }
+    ],
+    triggers: [
+      { id: "issue_ok", label: { en: "Commit ALU Inst", zh: "提交 ALU 指令" }, style: "primary",
+        action: (s) => { s.committed++; s.queue = Math.min(6, s.queue + 1); return { c: "p_ex_wb", m: "ALU inst committed in order (CPI ~1.0)", k: "ok" }; } },
+      { id: "load_stall", label: { en: "Load-Use Stall (+1)", zh: "Load-Use 停頓" }, style: "warn",
+        action: (s) => { s.stalls++; s.queue = Math.max(1, s.queue - 1); return { c: "p_bypass", m: "RAW hazard: 1 bubble + bypass forward", k: "warn" }; } },
+      { id: "mispredict", label: { en: "Branch Mispredict", zh: "分支預測失敗" }, style: "danger",
+        action: (s) => { s.flushes++; s.queue = 0; s.stalls += 2; return { c: "p_flush", m: "BTB mispredict! Speculative ROB flushed", k: "fail" }; } }
+    ],
+    scenarios: [
+      { id: "loop_burst", label: { en: "Loop Burst (5 Inst)", zh: "迴圈連發 (5 指令)" }, actions: ["issue_ok", "issue_ok", "load_stall", "issue_ok", "issue_ok"] },
+      { id: "flush_recover", label: { en: "Mispredict & Refill", zh: "沖洗並重填" }, actions: ["mispredict", "issue_ok", "issue_ok"] }
+    ],
+    steps: [
+      { title: { en: "1. Fetch & BTB Lookup", zh: "1. 取指與 BTB 預測" }, caption: { en: "IF fetches instructions and queries the 2-bit saturating predictor.", zh: "IF 級讀取指令並查詢 2-bit 飽和計數器。" }, hl: ["if_stage"], act: "issue_ok" },
+      { title: { en: "2. Decode & Register Renaming", zh: "2. 解碼與暫存器重命名" }, caption: { en: "ID maps architectural registers to physical registers to eliminate WAR/WAW.", zh: "ID 級執行暫存器重命名消除假性相依。" }, hl: ["id_stage"], act: "issue_ok" },
+      { title: { en: "3. Load-Use Bypass", zh: "3. 前遞旁路" }, caption: { en: "One stall cycle lets MEM forward data straight into EX.", zh: "停頓一週期後由旁路直接前遞至 EX。" }, hl: ["ex_hopper", "id_stage"], act: "load_stall" },
+      { title: { en: "4. Branch Flush", zh: "4. 分支沖洗" }, caption: { en: "Mispredicted µops flush cleanly down the coral chute.", zh: "錯誤推測指令排入珊瑚紅沖洗槽。" }, hl: ["ex_hopper", "flush_chute"], act: "mispredict" }
+    ]
+  },
+  {
+    id: "lc3-execution-cycle",
+    tab: { en: "4. LC-3 ISA", zh: "4. LC-3 指令集" },
+    figure: "FIG. 04 · CH. 6 ISA & LC-3",
+    title: { en: "LC-3 16-Bit Fetch-Decode-Execute Engine", zh: "LC-3 16 位元取指-解碼-執行引擎" },
+    subtitle: {
+      en: "Isometric load-store ISA cycle with PC-relative addressing, R0–R7 register file, N/Z/P condition codes, and TRAP x25",
+      zh: "等角負載-儲存指令集循環：PC 相對定址、R0–R7 暫存器檔、N/Z/P 條件碼與 TRAP x25"
+    },
+    stage: { width: 960, height: 540, origin_x: 480, origin_y: 274, scale: 23 },
+    initial_state: { pc: 12288, executed: 0, mem_reads: 0, regs_active: 3, capacity: 8 },
+    metrics: [
+      { key: "executed", label: { en: "Executed", zh: "已執行" }, unit: "" },
+      { key: "mem_reads", label: { en: "Mem Reads", zh: "記憶體讀取" }, unit: "" },
+      { key: "regs_active", label: { en: "Active Regs", zh: "使用暫存器" }, unit: "/8" },
+      { key: "pc", label: { en: "PC (dec)", zh: "PC 位址" }, unit: "" }
+    ],
+    parts: [
+      { id: "lc3_mem", kind: "hbm_stack", x: -6.0, y: -0.4, z: 0.0, w: 2.1, d: 2.0, h: 2.1, palette: "steel",
+        label: { en: "LC-3 Memory Map", zh: "LC-3 記憶體配置" },
+        role: { en: "User text/data resides at 0x3000–0xFDFF; trap vectors at 0x0000; MMIO at 0xFE00–0xFFFF.", zh: "使用者程式位於 0x3000–0xFDFF，MMIO 位於 0xFE00–0xFFFF。" } },
+      { id: "lc3_ir", kind: "ic_dip", x: -3.2, y: -2.2, z: 0.2, w: 2.0, d: 2.0, h: 1.3, palette: "cobalt",
+        label: { en: "IR Opcode Decoder", zh: "IR 操作碼解碼" },
+        role: { en: "Splits 16-bit word bits [15:12] into opcode (ADD/AND/NOT/LD/BR/TRAP) and operand fields.", zh: "拆分 16 位元指令高 4 位元操作碼與運算元欄位。" } },
+      { id: "lc3_reg", kind: "hopper", x: -0.6, y: -1.4, z: 0.0, w: 2.6, d: 2.6, h: 3.0, palette: "brass", fill_state_key: "regs_active", fill_max: 8,
+        label: { en: "R0–R7 Register File", zh: "R0–R7 暫存器檔" },
+        role: { en: "Eight 16-bit general-purpose registers feeding ALU operands and holding PC-relative loads.", zh: "8 組 16 位元通用暫存器，供應 ALU 運算元與載入結果。" } },
+      { id: "lc3_nzp", kind: "seg_display", x: 3.6, y: -1.6, z: 0.0, w: 2.0, d: 1.8, h: 2.2, palette: "teal",
+        label: { en: "N / Z / P Flags", zh: "N / Z / P 條件碼" },
+        role: { en: "Mutually exclusive 1-bit flags updated after ADD/AND/NOT/LD/LDI/LDR/LEA.", zh: "每次算術或載入寫回後自動更新的負/零/正旗標。" } },
+      { id: "lc3_trap", kind: "chute", x: 2.6, y: 2.4, z: 0.0, w: 2.0, d: 1.8, h: 1.4, palette: "coral",
+        label: { en: "TRAP / HALT", zh: "TRAP / HALT" },
+        role: { en: "Vectors privileged OS routines (x20 GETC, x21 OUT, x22 PUTS, x25 HALT).", zh: "呼叫系統服務常式 (如 x22 PUTS 與 x25 停機)。" } }
+    ],
+    conduits: [
+      { id: "l_fetch", from_part: "lc3_mem", to_part: "lc3_ir", color: "#94a3b8" },
+      { id: "l_dec", from_part: "lc3_ir", to_part: "lc3_reg", color: "#60a5fa" },
+      { id: "l_cc", from_part: "lc3_reg", to_part: "lc3_nzp", color: "#2dd4bf" },
+      { id: "l_trap", from_part: "lc3_reg", to_part: "lc3_trap", color: "#fb7185" }
+    ],
+    triggers: [
+      { id: "step_ld", label: { en: "LD R0, PC+off9", zh: "執行 LD 指令" }, style: "primary",
+        action: (s) => { s.executed++; s.mem_reads++; s.pc++; s.regs_active = Math.min(8, s.regs_active + 1); return { c: "l_fetch", m: "PC incremented during fetch; loaded M[PC+off9]", k: "ok" }; } },
+      { id: "step_add", label: { en: "ADD R2, R0, R1", zh: "執行 ADD 指令" }, style: "warn",
+        action: (s) => { s.executed++; s.pc++; return { c: "l_cc", m: "ALU sum written to R2; N/Z/P updated", k: "ok" }; } },
+      { id: "step_halt", label: { en: "TRAP x25 (HALT)", zh: "觸發 TRAP x25" }, style: "danger",
+        action: (s) => { s.executed++; return { c: "l_trap", m: "CPU halted via trap vector 0x25", k: "fail" }; } }
+    ],
+    scenarios: [
+      { id: "sample_prog", label: { en: "Run 4-Word Program", zh: "執行 4 字組程式" }, actions: ["step_ld", "step_ld", "step_add", "step_halt"] }
+    ],
+    steps: [
+      { title: { en: "1. Fetch & Increment PC", zh: "1. 取指並遞增 PC" }, caption: { en: "PC-relative targets always evaluate relative to (PC + 1) because PC increments during fetch.", zh: "PC 相對位址永遠以取指後的 (PC + 1) 計算。" }, hl: ["lc3_mem", "lc3_ir"], act: "step_ld" },
+      { title: { en: "2. Execute & Set N/Z/P", zh: "2. 運算並更新條件碼" }, caption: { en: "ADD writes the destination register and sets exactly one of N, Z, or P.", zh: "ADD 寫入目標暫存器並更新單一 N/Z/P 旗標。" }, hl: ["lc3_reg", "lc3_nzp"], act: "step_add" },
+      { title: { en: "3. TRAP x25 Halt", zh: "3. TRAP x25 停機" }, caption: { en: "Control jumps through the Trap Vector Table to execute the OS halt service.", zh: "透過陷阱向量表跳轉至系統停機常式。" }, hl: ["lc3_reg", "lc3_trap"], act: "step_halt" }
+    ]
+  },
+  {
+    id: "virtual-memory-tlb",
+    tab: { en: "5. Virtual Memory", zh: "5. 虛擬記憶體" },
+    figure: "FIG. 05 · CH. 7 OS MACHINE LEVEL",
+    title: { en: "Virtual Memory, TLB & Page-Fault Engine", zh: "虛擬記憶體、TLB 與分頁錯誤引擎" },
+    subtitle: {
+      en: "48-bit canonical virtual address translation via fast TLB cache, 4-level page table walk, and NVMe swap chute",
+      zh: "48-bit 虛擬位址透過 TLB 高速快取、四級分頁表走訪與 NVMe 置換槽完成轉換"
+    },
+    stage: { width: 960, height: 540, origin_x: 480, origin_y: 268, scale: 23.5 },
+    initial_state: { tlb_entries: 4, hits: 0, walks: 0, faults: 0, capacity: 6 },
+    metrics: [
+      { key: "hits", label: { en: "TLB Hits", zh: "TLB 命中" }, unit: "" },
+      { key: "walks", label: { en: "PT Walks", zh: "分頁表走訪" }, unit: "" },
+      { key: "faults", label: { en: "Page Faults", zh: "分頁錯誤" }, unit: "" },
+      { key: "tlb_entries", label: { en: "TLB Fill", zh: "TLB 填滿" }, unit: "/6" }
+    ],
+    parts: [
+      { id: "cpu_va", kind: "cpu_die", x: -6.0, y: 0.2, z: 0.0, w: 2.0, d: 2.0, h: 1.5, palette: "steel",
+        label: { en: "CPU 48-bit VA", zh: "CPU 48-bit VA" },
+        role: { en: "Splits virtual address into PML4, PDPT, PD, PT (9b each) and 12-bit 4 KiB page offset.", zh: "將虛擬位址拆為 PML4/PDPT/PD/PT (各 9 位元) 與 12 位元偏移。" } },
+      { id: "tlb_hopper", kind: "hopper", x: -1.6, y: -1.6, z: 0.0, w: 2.8, d: 2.8, h: 3.1, palette: "brass", fill_state_key: "tlb_entries", fill_max: 6,
+        label: { en: "TLB Fast Cache", zh: "TLB 高速快取" },
+        role: { en: "Translates hot VPN -> PPN mappings in ~1 cycle without walking DRAM page tables.", zh: "在約 1 週期內直接將 VPN 映射為 PPN。" } },
+      { id: "pt_walk", kind: "ecc_matrix", x: -3.2, y: -3.2, z: 0.8, w: 2.0, d: 2.0, h: 1.5, palette: "cobalt",
+        label: { en: "4-Level PT Walk", zh: "四級分頁走訪" },
+        role: { en: "Hardware walker starts at CR3/TTBR0 on a TLB miss, reading four 8-byte PTE levels.", zh: "TLB 未命中時自 CR3/TTBR0 逐級讀取四層分頁表項。" } },
+      { id: "ram_frame", kind: "hbm_stack", x: 3.6, y: -1.6, z: 0.0, w: 2.1, d: 2.0, h: 2.2, palette: "teal",
+        label: { en: "Physical RAM Frame", zh: "實體記憶體框" },
+        role: { en: "Delivers physical page frame data once Present=1 and R/W/NX permissions pass.", zh: "確認 Present=1 與權限後回傳實體資料。" } },
+      { id: "swap_chute", kind: "chute", x: 2.6, y: 2.4, z: 0.0, w: 2.0, d: 1.8, h: 1.4, palette: "coral",
+        label: { en: "NVMe Page Fault", zh: "NVMe 缺頁置換" },
+        role: { en: "When Present=0, traps into OS kernel to swap the missing page in from NVMe storage.", zh: "當 Present=0 時觸發中斷從 NVMe 載入分頁。" } }
+    ],
+    conduits: [
+      { id: "vm_va_tlb", from_part: "cpu_va", to_part: "tlb_hopper", color: "#94a3b8" },
+      { id: "vm_walk", from_part: "pt_walk", to_part: "tlb_hopper", color: "#38bdf8" },
+      { id: "vm_hit", from_part: "tlb_hopper", to_part: "ram_frame", color: "#2dd4bf" },
+      { id: "vm_fault", from_part: "tlb_hopper", to_part: "swap_chute", color: "#fb7185" }
+    ],
+    triggers: [
+      { id: "tlb_hit", label: { en: "TLB Hit (1 ns)", zh: "TLB 命中" }, style: "primary",
+        action: (s) => { s.hits++; return { c: "vm_hit", m: "TLB hit: VPN->PPN in 1 cycle", k: "ok" }; } },
+      { id: "tlb_miss", label: { en: "TLB Miss (PT Walk)", zh: "TLB 未命中走訪" }, style: "warn",
+        action: (s) => { s.walks++; s.tlb_entries = Math.min(6, s.tlb_entries + 1); return { c: "vm_walk", m: "4-level PT walk filled TLB entry", k: "warn" }; } },
+      { id: "page_fault", label: { en: "Page Fault (Swap)", zh: "分頁錯誤 (換頁)" }, style: "danger",
+        action: (s) => { s.faults++; s.tlb_entries = Math.max(0, s.tlb_entries - 1); return { c: "vm_fault", m: "Present=0 trap -> OS NVMe page-in", k: "fail" }; } }
+    ],
+    scenarios: [
+      { id: "ws_burst", label: { en: "Hot Working Set", zh: "熱點工作集" }, actions: ["tlb_miss", "tlb_hit", "tlb_hit", "tlb_hit"] },
+      { id: "thrash", label: { en: "Thrashing Storm", zh: "抖動風暴" }, actions: ["tlb_miss", "page_fault", "page_fault", "tlb_miss"] }
+    ],
+    steps: [
+      { title: { en: "1. Fast TLB Lookup", zh: "1. 高速 TLB 查詢" }, caption: { en: "Hot working sets resolve in 1 cycle without touching DRAM page tables.", zh: "熱點工作集可於單一週期內完成轉換。" }, hl: ["cpu_va", "tlb_hopper"], act: "tlb_hit" },
+      { title: { en: "2. 4-Level Page Table Walk", zh: "2. 四級分頁表走訪" }, caption: { en: "On a TLB miss, hardware walks CR3 -> PML4 -> PDPT -> PD -> PT.", zh: "TLB 未命中時走訪四層分頁表。" }, hl: ["pt_walk", "tlb_hopper"], act: "tlb_miss" },
+      { title: { en: "3. Page Fault Trap", zh: "3. 缺頁中斷" }, caption: { en: "Present=0 traps to the OS kernel to swap from NVMe.", zh: "Present=0 陷入核心從 NVMe 換頁。" }, hl: ["tlb_hopper", "swap_chute"], act: "page_fault" }
+    ]
+  },
+  {
+    id: "two-pass-assembler",
+    tab: { en: "6. Assembler & GOT", zh: "6. 組譯器與連結" },
+    figure: "FIG. 06 · CH. 8 ASSEMBLY & LINKING",
+    title: { en: "Two-Pass Assembler & Dynamic GOT/PLT Linker", zh: "雙階段組譯器與動態 GOT/PLT 連結器" },
+    subtitle: {
+      en: "Isometric build pipeline resolving forward references with ILC/Symbol Table, ELF emission, and ASLR-safe shared libraries",
+      zh: "等角建置管線：ILC/符號表解決前向參照、輸出 ELF 目的檔與支援 ASLR 之動態共享函式庫"
+    },
+    stage: { width: 960, height: 540, origin_x: 480, origin_y: 274, scale: 23 },
+    initial_state: { symbols: 2, objects: 0, relocs: 0, aslr_binds: 0, capacity: 6 },
+    metrics: [
+      { key: "symbols", label: { en: "Symbols", zh: "符號數" }, unit: "/6" },
+      { key: "objects", label: { en: "ELF Objects", zh: "ELF 目的檔" }, unit: "" },
+      { key: "relocs", label: { en: "Relocations", zh: "重定位項" }, unit: "" },
+      { key: "aslr_binds", label: { en: "PLT/GOT", zh: "動態綁定" }, unit: "" }
+    ],
+    parts: [
+      { id: "asm_src", kind: "ic_dip", x: -6.0, y: 0.4, z: 0.0, w: 2.0, d: 2.0, h: 1.3, palette: "steel",
+        label: { en: ".asm Source & Macros", zh: "組合語言原始碼" },
+        role: { en: "Expands macros inline at assembly time before Pass 1 scans opcodes and labels.", zh: "於組譯期展開巨集並準備交由第一階段掃描。" } },
+      { id: "pass1_tbl", kind: "ecc_matrix", x: -3.2, y: -2.4, z: 0.2, w: 2.0, d: 2.0, h: 1.6, palette: "cobalt",
+        label: { en: "Pass 1 Symbol Table", zh: "Pass 1 符號表" },
+        role: { en: "Tracks Instruction Location Counter (ILC) to map every label and resolve forward references.", zh: "維護 ILC 位址計數器以記錄所有標籤並解決前向參照。" } },
+      { id: "pass2_enc", kind: "hopper", x: -0.6, y: -1.4, z: 0.0, w: 2.6, d: 2.6, h: 3.0, palette: "brass", fill_state_key: "symbols", fill_max: 6,
+        label: { en: "Pass 2 Encoder", zh: "Pass 2 機器碼編碼" },
+        role: { en: "Emits binary opcodes, PC-relative offsets, and .rela.text relocation entries into ELF/PE.", zh: "產生二進位機器碼與重定位資訊至目的檔。" } },
+      { id: "elf_out", kind: "hbm_stack", x: 3.6, y: -1.6, z: 0.0, w: 2.1, d: 2.0, h: 2.2, palette: "teal",
+        label: { en: "Shared .so / PIC", zh: "共享函式庫/PIC" },
+        role: { en: "Read-only .text pages shared across processes using position-independent addressing.", zh: "唯讀程式碼分頁可透過位置無關碼跨程序共享。" } },
+      { id: "got_chute", kind: "chute", x: 2.6, y: 2.4, z: 0.0, w: 2.0, d: 1.8, h: 1.4, palette: "coral",
+        label: { en: "GOT/PLT + ASLR", zh: "GOT/PLT + ASLR" },
+        role: { en: "Per-process writable GOT slots patched at load/first-call while base addresses randomize.", zh: "於載入或首次呼叫時修補可寫入 GOT，同時配合 ASLR 隨機化。" } }
+    ],
+    conduits: [
+      { id: "as_p1", from_part: "asm_src", to_part: "pass1_tbl", color: "#94a3b8" },
+      { id: "as_p2", from_part: "pass1_tbl", to_part: "pass2_enc", color: "#60a5fa" },
+      { id: "as_elf", from_part: "pass2_enc", to_part: "elf_out", color: "#2dd4bf" },
+      { id: "as_got", from_part: "pass2_enc", to_part: "got_chute", color: "#fb7185" }
+    ],
+    triggers: [
+      { id: "run_p1", label: { en: "Pass 1: Add Symbol", zh: "Pass 1 新增符號" }, style: "warn",
+        action: (s) => { s.symbols = Math.min(6, s.symbols + 1); return { c: "as_p2", m: "ILC advanced; label stored in Symbol Table", k: "warn" }; } },
+      { id: "emit_elf", label: { en: "Pass 2: Emit ELF", zh: "Pass 2 輸出 ELF" }, style: "primary",
+        action: (s) => { s.objects++; s.relocs++; return { c: "as_elf", m: ".text & .rela.text emitted as PIC object", k: "ok" }; } },
+      { id: "dyn_bind", label: { en: "Lazy GOT/PLT Bind", zh: "動態 GOT/PLT 綁定" }, style: "danger",
+        action: (s) => { s.aslr_binds++; return { c: "as_got", m: "Dynamic linker resolved external symbol under ASLR", k: "ok" }; } }
+    ],
+    scenarios: [
+      { id: "full_build", label: { en: "Full Assemble & Link", zh: "完整組譯與連結" }, actions: ["run_p1", "run_p1", "emit_elf", "dyn_bind"] }
+    ],
+    steps: [
+      { title: { en: "1. Pass 1 Symbol Discovery", zh: "1. 第一階段建立符號表" }, caption: { en: "ILC walks every statement so forward branches have known addresses before encoding.", zh: "ILC 走訪所有語句以解決前向跳躍標籤。" }, hl: ["asm_src", "pass1_tbl"], act: "run_p1" },
+      { title: { en: "2. Pass 2 PIC Object Emission", zh: "2. 第二階段輸出目的檔" }, caption: { en: "Binary instructions pair with relocation records for external library symbols.", zh: "機器碼與重定位紀錄一併寫入目的檔。" }, hl: ["pass2_enc", "elf_out"], act: "emit_elf" },
+      { title: { en: "3. Dynamic Linking with ASLR", zh: "3. ASLR 動態連結" }, caption: { en: "GOT/PLT isolates writable runtime pointers from shared read-only code pages.", zh: "GOT/PLT 將可寫入指標與唯讀共享程式碼分離。" }, hl: ["pass2_enc", "got_chute"], act: "dyn_bind" }
+    ]
+  },
+  {
+    id: "chiplet-mesi-fabric",
+    tab: { en: "7. Chiplets & MESI", zh: "7. 小晶片與 MESI" },
+    figure: "FIG. 07 · CH. 9–10 PARALLEL SYSTEMS",
+    title: { en: "Dual-Die Chiplet & MESI Coherence Fabric", zh: "雙晶片粒架構與 MESI 快取一致性匯流" },
+    subtitle: {
+      en: "NV-HBI / UCIe 3.0 coherent die-to-die bridge feeding 8 TB/s HBM3E stacks with MESI invalidation guard",
+      zh: "透過 NV-HBI / UCIe 3.0 一致性互連橋接 8 TB/s HBM3E 記憶體與 MESI 無效化防護"
+    },
+    stage: { width: 960, height: 540, origin_x: 480, origin_y: 268, scale: 23.5 },
+    initial_state: { hbm_level: 5, coherent_hits: 0, invalidations: 0, d2d_tx: 0, capacity: 6 },
+    metrics: [
+      { key: "coherent_hits", label: { en: "Local Hits", zh: "本地命中" }, unit: "" },
+      { key: "d2d_tx", label: { en: "D2D Transfers", zh: "跨晶片傳輸" }, unit: "" },
+      { key: "invalidations", label: { en: "Invalidations", zh: "無效化廣播" }, unit: "" },
+      { key: "hbm_level", label: { en: "HBM3E Stacks", zh: "HBM3E 餘裕" }, unit: "/6" }
+    ],
+    parts: [
+      { id: "die0", kind: "cpu_die", x: -5.8, y: -1.3, z: 0.0, w: 2.4, d: 2.4, h: 1.8, palette: "cobalt",
+        label: { en: "Compute Die 0 (104B)", zh: "運算晶片 0" },
+        role: { en: "Reticle-sized compute chiplet with private L1/L2 caches and shared coherent L2 slice.", zh: "光罩級運算晶片粒，含私有 L1/L2 與共享一致性快取。" } },
+      { id: "nvhbi", kind: "interposer", x: -1.5, y: -1.3, z: 0.0, w: 2.8, d: 2.6, h: 1.1, palette: "brass",
+        label: { en: "NV-HBI / UCIe 3.0", zh: "NV-HBI / UCIe 3.0" },
+        role: { en: "10 TB/s coherent die-to-die bridge exceeds 8 TB/s HBM3E bandwidth so dual dies act as one chip.", zh: "10 TB/s 晶片間互連頻寬高於 HBM3E，使雙晶片對軟體透明合一。" } },
+      { id: "hbm0", kind: "hbm_stack", x: -1.0, y: -4.1, z: 0.0, w: 2.0, d: 1.9, h: 2.4, palette: "teal",
+        label: { en: "HBM3E (8 TB/s)", zh: "HBM3E 堆疊" },
+        role: { en: "3D-stacked DRAM dies wired via Through-Silicon Vias (TSVs) for 192 GB capacity.", zh: "透過矽穿孔連接之 3D 堆疊記憶體，提供 192 GB 容量。" } },
+      { id: "die1", kind: "cpu_die", x: 3.3, y: -1.5, z: 0.0, w: 2.4, d: 2.4, h: 1.8, palette: "teal",
+        label: { en: "Compute Die 1 (104B)", zh: "運算晶片 1" },
+        role: { en: "Mirror reticle die maintaining single-writer / multiple-reader MESI invariants.", zh: "對等運算晶片粒，透過 MESI 協定維持單寫多讀一致性。" } },
+      { id: "inval_chute", kind: "chute", x: 1.8, y: 2.4, z: 0.0, w: 2.2, d: 1.8, h: 1.4, palette: "coral",
+        label: { en: "MESI Invalidate", zh: "MESI 無效化槽" },
+        role: { en: "Catches stale Shared lines invalidated by BusRdX writes or false-sharing ping-pong.", zh: "攔截因 BusRdX 寫入或假性共享產生的過期快取行。" } }
+    ],
+    conduits: [
+      { id: "ch_d0_b", from_part: "die0", to_part: "nvhbi", color: "#60a5fa" },
+      { id: "ch_hbm", from_part: "hbm0", to_part: "nvhbi", color: "#2dd4bf" },
+      { id: "ch_b_d1", from_part: "nvhbi", to_part: "die1", color: "#2dd4bf" },
+      { id: "ch_inval", from_part: "nvhbi", to_part: "inval_chute", color: "#fb7185" }
+    ],
+    triggers: [
+      { id: "local_read", label: { en: "Local Cache Hit (E)", zh: "本地命中 (E)" }, style: "primary",
+        action: (s) => { s.coherent_hits++; return { c: "ch_d0_b", m: "Exclusive (E) clean read: zero fabric traffic", k: "ok" }; } },
+      { id: "cross_die", label: { en: "Cross-Die Fetch", zh: "跨晶片讀取" }, style: "warn",
+        action: (s) => { s.d2d_tx++; s.hbm_level = Math.max(1, s.hbm_level - 1); return { c: "ch_b_d1", m: "10 TB/s NV-HBI served cache line to Die 1", k: "warn" }; } },
+      { id: "false_share", label: { en: "BusRdX / False Share", zh: "假性共享無效化" }, style: "danger",
+        action: (s) => { s.invalidations++; s.d2d_tx++; s.hbm_level = Math.min(6, s.hbm_level + 1); return { c: "ch_inval", m: "BusRdX invalidated peer line (S -> I)", k: "fail" }; } }
+    ],
+    scenarios: [
+      { id: "ping_pong", label: { en: "False Sharing Ping-Pong", zh: "假性共享震盪" }, actions: ["cross_die", "false_share", "cross_die", "false_share"] },
+      { id: "sync_ok", label: { en: "Padded Clean Run", zh: "對齊後穩定執行" }, actions: ["local_read", "local_read", "local_read"] }
+    ],
+    steps: [
+      { title: { en: "1. Exclusive Local Read", zh: "1. 本地獨佔讀取" }, caption: { en: "Exclusive (E) cache lines let cores read and upgrade locally without broadcasting.", zh: "E 狀態快取行可在本地直接讀寫而不必廣播。" }, hl: ["die0"], act: "local_read" },
+      { title: { en: "2. 10 TB/s D2D Interposer", zh: "2. 10 TB/s 矽中介橋接" }, caption: { en: "Cross-die fetches cross the NV-HBI/UCIe 3.0 silicon interposer fed by HBM3E stacks.", zh: "跨晶片讀取經由矽中介層與 HBM3E 記憶體完成。" }, hl: ["nvhbi", "hbm0", "die1"], act: "cross_die" },
+      { title: { en: "3. False Sharing Invalidation", zh: "3. 假性共享無效化" }, caption: { en: "Unpadded counters on the same 64-byte line ping-pong continuously via BusRdX.", zh: "未對齊的共享計數器會持續觸發 BusRdX 無效化。" }, hl: ["nvhbi", "inval_chute"], act: "false_share" }
+    ]
+  }
+];
+
+const PALETTES = {
+  brass:  { top: "#f6c967", left: "#d99b38", right: "#9c6618", stroke: "#2b1d07", accent: "#fde68a" },
+  steel:  { top: "#cbd5e1", left: "#94a3b8", right: "#64748b", stroke: "#0f172a", accent: "#e2e8f0" },
+  cobalt: { top: "#60a5fa", left: "#3b82f6", right: "#1d4ed8", stroke: "#0b1e4d", accent: "#93c5fd" },
+  teal:   { top: "#2dd4bf", left: "#14b8a6", right: "#0f766e", stroke: "#042f2e", accent: "#99f6e4" },
+  coral:  { top: "#fb7185", left: "#f43f5e", right: "#be123c", stroke: "#4c0519", accent: "#fecdd3" },
+  slate:  { top: "#475569", left: "#334155", right: "#1e293b", stroke: "#020617", accent: "#94a3b8" }
+};
+const KIND_ICON = { hopper: "◈", cpu_die: "⊞", hbm_stack: "≡", ic_dip: "⊡", ecc_matrix: "▦", seg_display: "8", interposer: "⇄", chute: "✕" };
+const COS30 = Math.cos(Math.PI / 6);
+const SIN30 = 0.5;
+
+let lang = "en", machineIdx = 0, state = {}, selectedPartId = null, highlightedParts = new Set();
+let activeConduit = null, stepIdx = -1, playing = false, playTimer = null, speed = 1.0, trace = [];
+
+const bp = () => MACHINES[machineIdx];
+const t = (v) => (v && typeof v === "object") ? (v[lang] || v.en || "") : String(v ?? "");
+function iso(x, y, z) {
+  const s = bp().stage;
+  return { x: s.origin_x + (x - y) * s.scale * COS30, y: s.origin_y + (x + y) * s.scale * SIN30 - z * s.scale };
+}
+const pts = (list) => list.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+function prism(x, y, z, w, d, h, pal, op=1) {
+  const p010=iso(x,y+d,z), p110=iso(x+w,y+d,z), p100=iso(x+w,y,z);
+  const p001=iso(x,y,z+h), p101=iso(x+w,y,z+h), p111=iso(x+w,y+d,z+h), p011=iso(x,y+d,z+h);
+  const fo = op < 1 ? ` fill-opacity="${op}"` : "";
+  return `<polygon points="${pts([p010,p110,p111,p011])}" fill="${pal.left}"${fo} stroke="${pal.stroke}" stroke-width="1.2" stroke-linejoin="round"/>` +
+         `<polygon points="${pts([p100,p110,p111,p101])}" fill="${pal.right}"${fo} stroke="${pal.stroke}" stroke-width="1.2" stroke-linejoin="round"/>` +
+         `<polygon points="${pts([p001,p101,p111,p011])}" fill="${pal.top}"${fo} stroke="${pal.stroke}" stroke-width="1.2" stroke-linejoin="round"/>`;
+}
+function shadow(p) {
+  return `<polygon points="${pts([iso(p.x+.15,p.y+.15,.01), iso(p.x+p.w+.25,p.y+.15,.01), iso(p.x+p.w+.25,p.y+p.d+.25,.01), iso(p.x+.15,p.y+p.d+.25,.01)])}" fill="#020617" fill-opacity="0.34"/>`;
+}
+
+// --- Custom Detailed Hardware Renderers (zero plain cubes!) ---
+function drawCpuDie(p, pal) {
+  const {x,y,z,w,d,h} = p;
+  let o = shadow(p);
+  // Green/dark PCB substrate plinth
+  o += prism(x-0.18, y-0.18, z, w+0.36, d+0.36, 0.28, {top:"#0f766e",left:"#115e59",right:"#134e4a",stroke:"#042f2e"});
+  // Gold contact pins along front-left edge
+  for (let i=0;i<5;i++){
+    const px = x + 0.15 + i * ((w-0.3)/4);
+    const a=iso(px,y+d+0.19,z+0.08), b=iso(px,y+d+0.19,z+0.24);
+    o += `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="#fbbf24" stroke-width="2.4"/>`;
+  }
+  // Brushed silicon package / IHS
+  o += prism(x, y, z+0.28, w, d, h-0.28, pal);
+  // 2x2 etched compute core tiles on top surface
+  const cw = (w-0.54)/2, cd = (d-0.54)/2, tz = z + h + 0.02;
+  for (let r=0;r<2;r++){
+    for (let c=0;c<2;c++){
+      const tx = x+0.18+c*(cw+0.18), ty = y+0.18+r*(cd+0.18);
+      const q=[iso(tx,ty,tz), iso(tx+cw,ty,tz), iso(tx+cw,ty+cd,tz), iso(tx,ty+cd,tz)];
+      o += `<polygon points="${pts(q)}" fill="#0b1628" fill-opacity="0.82" stroke="${pal.accent}" stroke-width="1"/>`;
+    }
+  }
+  // Gold pin-1 orientation triangle
+  const t0=iso(x+0.06,y+d-0.06,tz), t1=iso(x+0.3,y+d-0.06,tz), t2=iso(x+0.06,y+d-0.3,tz);
+  o += `<polygon points="${pts([t0,t1,t2])}" fill="#facc15"/>`;
+  return o;
+}
+
+function drawHbmStack(p, pal) {
+  const {x,y,z,w,d,h} = p;
+  let o = shadow(p);
+  // Base silicon interposer slab
+  o += prism(x-0.14, y-0.14, z, w+0.28, d+0.28, 0.25, PALETTES.slate);
+  // 4 vertically stacked DRAM dies with glowing gaps
+  const layers = 4, lh = (h-0.55)/layers;
+  for (let i=0;i<layers;i++){
+    const lz = z + 0.28 + i*(lh+0.08);
+    o += prism(x, y, lz, w, d, lh, pal);
+  }
+  // Vertical TSV cyan bus lines along front edge
+  for (let k=0;k<4;k++){
+    const vx = x + 0.28 + k*((w-0.56)/3);
+    const a=iso(vx, y+d+0.03, z+0.25), b=iso(vx, y+d+0.03, z+h);
+    o += `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="#7dd3fc" stroke-width="1.6" stroke-dasharray="3 2"/>`;
+  }
+  return o;
+}
+
+function drawIcDip(p, pal) {
+  const {x,y,z,w,d,h} = p;
+  let o = shadow(p);
+  // DIP legs protruding from front-left & front-right sides
+  for (let i=0;i<5;i++){
+    const fx = x + 0.2 + i*((w-0.4)/4);
+    const p1=iso(fx, y+d, z+0.22), p2=iso(fx, y+d+0.24, z+0.22), p3=iso(fx, y+d+0.24, z);
+    o += `<polyline points="${pts([p1,p2,p3])}" fill="none" stroke="#e2e8f0" stroke-width="2.2" stroke-linejoin="round"/>`;
+    const fy = y + 0.2 + i*((d-0.4)/4);
+    const r1=iso(x+w, fy, z+0.22), r2=iso(x+w+0.24, fy, z+0.22), r3=iso(x+w+0.24, fy, z);
+    o += `<polyline points="${pts([r1,r2,r3])}" fill="none" stroke="#cbd5e1" stroke-width="2.2" stroke-linejoin="round"/>`;
+  }
+  // Matte black/slate DIP IC package body
+  o += prism(x, y, z+0.12, w, d, h-0.12, {top:pal.top, left:"#1e293b", right:"#0f172a", stroke:"#020617"});
+  // Status LED strip on top
+  for (let k=0;k<4;k++){
+    const l = iso(x+0.35+k*((w-0.7)/3), y+d*0.5, z+h+0.02);
+    o += `<circle cx="${l.x.toFixed(1)}" cy="${l.y.toFixed(1)}" r="3.4" fill="${k%2===0?'#38bdf8':'#22c55e'}" class="pulse-dot"/>`;
+  }
+  return o;
+}
+
+function drawEccMatrix(p, pal) {
+  const {x,y,z,w,d,h} = p;
+  let o = shadow(p);
+  o += prism(x, y, z, w, d, h, pal);
+  // Glowing 3x3 parity grid on top face
+  const tz = z + h + 0.02;
+  for (let r=0;r<3;r++){
+    for (let c=0;c<3;c++){
+      const gx = x+0.22+c*((w-0.44)/3), gy = y+0.22+r*((d-0.44)/3);
+      const col = (r+c)%2===0 ? "#fbbf24" : "#38bdf8";
+      const s0=iso(gx,gy,tz), s1=iso(gx+0.36,gy,tz), s2=iso(gx+0.36,gy+0.36,tz), s3=iso(gx,gy+0.36,tz);
+      o += `<polygon points="${pts([s0,s1,s2,s3])}" fill="${col}" fill-opacity="0.88" stroke="#090e18" stroke-width="0.9"/>`;
+    }
+  }
+  return o;
+}
+
+function drawSegDisplay(p, pal) {
+  const {x,y,z,w,d,h} = p;
+  let o = shadow(p);
+  o += prism(x, y, z, w, d, h, {top:pal.top, left:"#0f172a", right:"#1e293b", stroke:"#020617"});
+  // Glowing digital readout screen on front-left face showing live digit/state
+  const val = state.digit !== undefined ? String(state.digit) : "NZP";
+  const a=iso(x+0.22, y+d+0.02, z+0.35), b=iso(x+w-0.22, y+d+0.02, z+0.35);
+  const c=iso(x+w-0.22, y+d+0.02, z+h-0.35), e=iso(x+0.22, y+d+0.02, z+h-0.35);
+  o += `<polygon points="${pts([a,b,c,e])}" fill="#020617" stroke="#2dd4bf" stroke-width="1.3"/>`;
+  const mid = iso(x+w/2, y+d+0.03, z+h/2);
+  o += `<text x="${mid.x.toFixed(1)}" y="${(mid.y+6).toFixed(1)}" text-anchor="middle" fill="#4ade80" font-size="${val.length===1?22:12}" font-weight="700" font-family="ui-monospace,monospace">${val}</text>`;
+  return o;
+}
+
+function drawInterposer(p, pal) {
+  const {x,y,z,w,d,h} = p;
+  let o = shadow(p);
+  // Thin 2.5D silicon interposer slab
+  o += prism(x, y, z, w, d, h, {top:"#1e293b", left:"#334155", right:"#0f172a", stroke:"#f59e0b"});
+  // Fine parallel gold & cyan die-to-die micro-trace lanes
+  const tz = z + h + 0.02;
+  for (let i=0;i<7;i++){
+    const ly = y + 0.25 + i*((d-0.5)/6);
+    const l1=iso(x+0.12, ly, tz), l2=iso(x+w-0.12, ly, tz);
+    o += `<line x1="${l1.x.toFixed(1)}" y1="${l1.y.toFixed(1)}" x2="${l2.x.toFixed(1)}" y2="${l2.y.toFixed(1)}" stroke="${i%2===0?'#fbbf24':'#38bdf8'}" stroke-width="2.2" class="conduit-flow"/>`;
+  }
+  return o;
+}
+
+function drawHopper(p, pal) {
+  const {x,y,z,w,d,h} = p;
+  const maxV = Number(p.fill_max || 6);
+  const val = Math.max(0, Math.min(maxV, Math.round(Number(state[p.fill_state_key] ?? 0))));
+  let o = shadow(p);
+  o += prism(x, y, z, w, d, 0.38, PALETTES.slate);
+  const ix=x+0.18, iy=y+0.18, iw=w-0.36, id=d-0.36, iz=z+0.38, ih=h-0.78;
+  const slotH = (ih-0.2)/maxV;
+  for (let i=0;i<val;i++){
+    const cB=iso(x+w/2,y+d/2,iz+0.12+i*slotH), cT=iso(x+w/2,y+d/2,iz+0.12+i*slotH+Math.max(0.14,slotH*0.64));
+    const rx=(iw*0.4)*bp().stage.scale*COS30, ry=(id*0.4)*bp().stage.scale*SIN30;
+    o += `<path d="M ${(cB.x-rx).toFixed(1)} ${cB.y.toFixed(1)} L ${(cT.x-rx).toFixed(1)} ${cT.y.toFixed(1)} A ${rx.toFixed(1)} ${ry.toFixed(1)} 0 0 0 ${(cT.x+rx).toFixed(1)} ${cT.y.toFixed(1)} L ${(cB.x+rx).toFixed(1)} ${cB.y.toFixed(1)} Z" fill="#0284c7" stroke="#0c4a6e" stroke-width="0.9"/>`;
+    o += `<ellipse cx="${cT.x.toFixed(1)}" cy="${cT.y.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="#38bdf8" stroke="#bae6fd" stroke-width="0.9"/>`;
+  }
+  o += prism(ix,iy,iz,iw,id,ih,{top:"#bae6fd",left:"#bae6fd",right:"#38bdf8",stroke:"#7dd3fc"}, 0.13);
+  const post=0.2;
+  o += prism(x,y+d-post,iz,post,post,ih,pal);
+  o += prism(x+w-post,y,iz,post,post,ih,pal);
+  o += prism(x+w-post,y+d-post,iz,post,post,ih,pal);
+  o += prism(x-0.06,y-0.06,iz+ih,w+0.12,d+0.12,0.32,pal);
+  const b=iso(x+w/2,y+d+0.05,iz+ih*0.48);
+  o += `<rect x="${(b.x-22).toFixed(1)}" y="${(b.y-10).toFixed(1)}" width="44" height="19" rx="5" fill="#090e18" fill-opacity="0.9" stroke="#38bdf8" stroke-width="1"/>`;
+  o += `<text x="${b.x.toFixed(1)}" y="${(b.y+3.5).toFixed(1)}" text-anchor="middle" fill="#7dd3fc" font-size="11" font-weight="700" font-family="ui-monospace,monospace">${val}/${maxV}</text>`;
+  return o;
+}
+
+function drawChute(p, pal) {
+  const {x,y,z,w,d,h} = p;
+  let o = shadow(p);
+  o += prism(x, y, z, w, d, h, pal);
+  const m=[iso(x+0.25,y+0.25,z+h), iso(x+w-0.25,y+0.25,z+h), iso(x+w-0.25,y+d-0.25,z+h), iso(x+0.25,y+d-0.25,z+h)];
+  o += `<polygon points="${pts(m)}" fill="#1f0710" stroke="#fda4af" stroke-width="1.2"/>`;
+  // Hazard yellow/black stripes
+  const s=[iso(x+0.1,y+d+0.02,z+0.14), iso(x+w-0.1,y+d+0.02,z+0.14), iso(x+w-0.1,y+d+0.02,z+0.44), iso(x+0.1,y+d+0.02,z+0.44)];
+  o += `<polygon points="${pts(s)}" fill="#facc15" stroke="#451a03" stroke-width="0.9"/>`;
+  for (let i=0;i<3;i++){
+    const f=0.2+i*0.28;
+    const hA=iso(x+w*f,y+d+0.03,z+0.15), hB=iso(x+w*(f+0.12),y+d+0.03,z+0.43);
+    o += `<line x1="${hA.x.toFixed(1)}" y1="${hA.y.toFixed(1)}" x2="${hB.x.toFixed(1)}" y2="${hB.y.toFixed(1)}" stroke="#18181b" stroke-width="3"/>`;
+  }
+  const xc=iso(x+w+0.02,y+d/2,z+h*0.55);
+  o += `<circle cx="${xc.x.toFixed(1)}" cy="${xc.y.toFixed(1)}" r="8.5" fill="#1f0710" stroke="#fda4af" stroke-width="1.2"/>`;
+  o += `<path d="M ${(xc.x-3.5).toFixed(1)} ${(xc.y-3.5).toFixed(1)} L ${(xc.x+3.5).toFixed(1)} ${(xc.y+3.5).toFixed(1)} M ${(xc.x+3.5).toFixed(1)} ${(xc.y-3.5).toFixed(1)} L ${(xc.x-3.5).toFixed(1)} ${(xc.y+3.5).toFixed(1)}" stroke="#fb7185" stroke-width="2" stroke-linecap="round"/>`;
+  return o;
+}
+
+function drawPart(p, pal) {
+  if (p.kind === "cpu_die") return drawCpuDie(p, pal);
+  if (p.kind === "hbm_stack") return drawHbmStack(p, pal);
+  if (p.kind === "ic_dip") return drawIcDip(p, pal);
+  if (p.kind === "ecc_matrix") return drawEccMatrix(p, pal);
+  if (p.kind === "seg_display") return drawSegDisplay(p, pal);
+  if (p.kind === "interposer") return drawInterposer(p, pal);
+  if (p.kind === "hopper") return drawHopper(p, pal);
+  if (p.kind === "chute") return drawChute(p, pal);
+  return drawCpuDie(p, pal);
+}
+const pCenter = (p) => iso(p.x + p.w/2, p.y + p.d/2, p.z + p.h*0.48);
+
+function renderStage() {
+  const m = bp(), s = m.stage;
+  const svg = document.getElementById("machine-svg");
+  svg.setAttribute("viewBox", `0 0 ${s.width} ${s.height}`);
+  let h = `<g stroke="var(--grid-stroke)" stroke-width="1">`;
+  for (let i=-7;i<=7;i++){
+    const a=iso(i,-7,0), b=iso(i,7,0), c=iso(-7,i,0), d=iso(7,i,0);
+    h += `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}"/>`;
+    h += `<line x1="${c.x.toFixed(1)}" y1="${c.y.toFixed(1)}" x2="${d.x.toFixed(1)}" y2="${d.y.toFixed(1)}"/>`;
+  }
+  h += `</g>`;
+  const pmap = Object.fromEntries(m.parts.map(p => [p.id, p]));
+  for (const c of m.conduits) {
+    const a=pmap[c.from_part], b=pmap[c.to_part];
+    if (!a || !b) continue;
+    const p1=pCenter(a), p2=pCenter(b);
+    const mx=(p1.x+p2.x)/2, my=Math.min(p1.y,p2.y)-22;
+    const act = activeConduit === c.id;
+    const d = `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+    h += `<path d="${d}" fill="none" stroke="#090e18" stroke-width="${act?10:8}" stroke-linecap="round"/>`;
+    h += `<path d="${d}" fill="none" stroke="${c.color}" stroke-opacity="${act?0.95:0.44}" stroke-width="${act?6:4}" stroke-linecap="round"/>`;
+    h += `<path d="${d}" fill="none" stroke="#fff" stroke-opacity="${act?0.95:0.44}" stroke-width="2" class="conduit-flow"/>`;
+    const tx=0.25*p1.x+0.5*mx+0.25*p2.x, ty=0.25*p1.y+0.5*my+0.25*p2.y;
+    const ang=Math.atan2(p2.y-p1.y, p2.x-p1.x)*180/Math.PI;
+    h += `<g transform="translate(${tx.toFixed(1)},${ty.toFixed(1)}) rotate(${ang.toFixed(1)})"><polygon points="-5,-4.5 6,0 -5,4.5" fill="${act?'#fff':c.color}" stroke="#090e18" stroke-width="0.9"/></g>`;
+  }
+  const sorted = [...m.parts].sort((a,b) => (a.x+a.w/2+a.y+a.d/2) - (b.x+b.w/2+b.y+b.d/2));
+  for (const p of sorted) {
+    const pal = PALETTES[p.palette] || PALETTES.steel;
+    const sel = p.id === selectedPartId || highlightedParts.has(p.id);
+    h += `<g class="iso-part ${sel?'selected':''}" data-part="${p.id}">`;
+    h += drawPart(p, pal);
+    const pin=iso(p.x+p.w/2, p.y+p.d/2, p.z+p.h+0.18);
+    const anc=iso(p.x+p.w/2, p.y+p.d/2, p.z+p.h+0.92);
+    const lbl=`${KIND_ICON[p.kind]||'▣'} ${t(p.label)}`;
+    const bw=Math.max(92, lbl.length*7.2+20);
+    h += `<line x1="${pin.x.toFixed(1)}" y1="${pin.y.toFixed(1)}" x2="${anc.x.toFixed(1)}" y2="${anc.y.toFixed(1)}" stroke="${sel?'#38bdf8':'#64748b'}" stroke-width="1.2" stroke-dasharray="2 2"/>`;
+    h += `<rect x="${(anc.x-bw/2).toFixed(1)}" y="${(anc.y-22).toFixed(1)}" width="${bw.toFixed(1)}" height="22" rx="6" fill="#0b101b" fill-opacity="0.92" stroke="${sel?'#38bdf8':'#334155'}" stroke-width="1.2"/>`;
+    h += `<text x="${anc.x.toFixed(1)}" y="${(anc.y-7.2).toFixed(1)}" text-anchor="middle" fill="#e6eefc" font-size="11.2" font-weight="600">${lbl}</text></g>`;
+  }
+  svg.innerHTML = h;
+  svg.querySelectorAll(".iso-part").forEach(el => el.addEventListener("click", () => selectPart(el.dataset.part)));
+}
+
+function selectPart(id) {
+  selectedPartId = id;
+  const p = bp().parts.find(x => x.id === id);
+  if (p) {
+    document.getElementById("insp-name").textContent = t(p.label);
+    document.getElementById("insp-role").textContent = t(p.role);
+    document.getElementById("insp-meta").textContent = `id=${p.id} · hw=${p.kind} · pos=(${p.x}, ${p.y}, ${p.z}) · dim=(${p.w}×${p.d}×${p.h})`;
+  }
+  renderStage();
+}
+function logEvent(msg, kind="info") {
+  const ts = new Date().toLocaleTimeString([], { hour12:false, hour:"2-digit", minute:"2-digit", second:"2-digit" });
+  trace.unshift({ ts, msg, kind });
+  if (trace.length > 24) trace.pop();
+  document.getElementById("trace-log").innerHTML = trace.map(r => `<div class="trace-row ${r.kind}">[${r.ts}] ${r.msg}</div>`).join("");
+}
+function runTrigger(id) {
+  const tr = bp().triggers.find(x => x.id === id);
+  if (!tr) return;
+  const res = tr.action(state) || {};
+  activeConduit = res.c || null;
+  logEvent(`${t(tr.label)} → ${res.m || "updated"}`, res.k || "info");
+  renderMetrics(); renderStage();
+}
+function renderMetrics() {
+  document.getElementById("metrics-grid").innerHTML = bp().metrics.map(m =>
+    `<div class="metric-box"><div class="metric-val">${state[m.key] ?? 0}${m.unit || ""}</div><div class="metric-lbl">${t(m.label)}</div></div>`
+  ).join("");
+}
+function renderControls() {
+  document.getElementById("machine-tabs").innerHTML = MACHINES.map((m,i) =>
+    `<button class="tab-btn ${i===machineIdx?'active':''}" data-idx="${i}">${t(m.tab)}</button>`
+  ).join("");
+  document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => switchMachine(Number(b.dataset.idx))));
+  document.getElementById("trigger-grid").innerHTML = bp().triggers.map(tr =>
+    `<button class="btn ${tr.style||''}" data-trig="${tr.id}">${t(tr.label)}</button>`
+  ).join("");
+  document.querySelectorAll("[data-trig]").forEach(b => b.addEventListener("click", () => runTrigger(b.dataset.trig)));
+  document.getElementById("scenario-grid").innerHTML = bp().scenarios.map(sc =>
+    `<button class="btn" data-scen="${sc.id}">⚡ ${t(sc.label)}</button>`
+  ).join("");
+  document.querySelectorAll("[data-scen]").forEach(b => b.addEventListener("click", () => {
+    const sc = bp().scenarios.find(x => x.id === b.dataset.scen);
+    if (sc) sc.actions.forEach((a, idx) => setTimeout(() => runTrigger(a), idx * Math.round(350 / speed)));
+  }));
+}
+function applyStep(idx) {
+  const steps = bp().steps;
+  stepIdx = ((idx % steps.length) + steps.length) % steps.length;
+  const st = steps[stepIdx];
+  highlightedParts = new Set(st.hl || []);
+  document.getElementById("step-title").textContent = t(st.title);
+  document.getElementById("step-caption").textContent = t(st.caption);
+  document.getElementById("step-counter").textContent = `${stepIdx + 1} / ${steps.length}`;
+  if (st.act) runTrigger(st.act); else renderStage();
+}
+function togglePlay() {
+  playing = !playing;
+  document.getElementById("btn-play").textContent = playing ? "⏸ Pause" : "▶ Play";
+  if (playTimer) clearInterval(playTimer);
+  if (playing) {
+    applyStep(stepIdx + 1);
+    playTimer = setInterval(() => applyStep(stepIdx + 1), Math.round(2200 / speed));
+  }
+}
+function resetAll() {
+  if (playing) togglePlay();
+  state = JSON.parse(JSON.stringify(bp().initial_state));
+  stepIdx = -1; highlightedParts.clear(); activeConduit = null; trace = [];
+  selectedPartId = bp().parts[0]?.id || null;
+  document.getElementById("trace-log").innerHTML = "";
+  document.getElementById("step-title").textContent = lang === "zh" ? "就緒" : "Ready";
+  document.getElementById("step-caption").textContent = lang === "zh" ? "點擊觸發按鈕或按播放鍵啟動機構。" : "Click any trigger or press Play to run the machine.";
+  document.getElementById("step-counter").textContent = `0 / ${bp().steps.length}`;
+  renderChrome();
+}
+function switchMachine(idx) { machineIdx = idx; resetAll(); }
+function renderChrome() {
+  document.getElementById("fig-badge").textContent = bp().figure;
+  document.getElementById("machine-title").textContent = t(bp().title);
+  document.getElementById("machine-subtitle").textContent = t(bp().subtitle);
+  document.getElementById("hdr-metrics").textContent = lang === "zh" ? "即時遙測" : "Live Telemetry";
+  document.getElementById("hdr-triggers").textContent = lang === "zh" ? "即時觸發與情境" : "Live Triggers & Scenarios";
+  document.getElementById("hdr-inspector").textContent = lang === "zh" ? "硬體模組檢視" : "Component Inspector";
+  document.getElementById("hdr-trace").textContent = lang === "zh" ? "事件追蹤日誌" : "Event Trace Log";
+  document.getElementById("lbl-speed").textContent = lang === "zh" ? "速度" : "Speed";
+  renderControls(); renderMetrics();
+  if (selectedPartId) selectPart(selectedPartId); else renderStage();
+}
+
+document.getElementById("btn-lang").addEventListener("click", () => { lang = lang === "en" ? "zh" : "en"; renderChrome(); });
+document.getElementById("btn-theme").addEventListener("click", () => {
+  const cur = document.documentElement.getAttribute("data-theme");
+  document.documentElement.setAttribute("data-theme", cur === "dark" ? "light" : "dark");
+});
+document.getElementById("btn-play").addEventListener("click", togglePlay);
+document.getElementById("btn-prev").addEventListener("click", () => applyStep(stepIdx - 1));
+document.getElementById("btn-next").addEventListener("click", () => applyStep(stepIdx + 1));
+document.getElementById("btn-reset").addEventListener("click", resetAll);
+document.getElementById("speed-slider").addEventListener("input", (e) => {
+  speed = Number(e.target.value);
+  document.getElementById("speed-val").textContent = `${speed.toFixed(2).replace(/\.00$/, ".0")}x`;
+  if (playing) { clearInterval(playTimer); playTimer = setInterval(() => applyStep(stepIdx + 1), Math.round(2200 / speed)); }
+});
+document.getElementById("btn-export-svg").addEventListener("click", () => {
+  const blob = new Blob([document.getElementById("machine-svg").outerHTML], { type: "image/svg+xml;charset=utf-8" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${bp().id}.svg`; a.click();
+});
+document.getElementById("btn-export-json").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(bp(), null, 2)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${bp().id}.json`; a.click();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+  if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+  else if (e.key === "ArrowRight") applyStep(stepIdx + 1);
+  else if (e.key === "ArrowLeft") applyStep(stepIdx - 1);
+  else if (e.key.toLowerCase() === "r") resetAll();
+  else if (e.key.toLowerCase() === "l") { lang = lang === "en" ? "zh" : "en"; renderChrome(); }
+});
+resetAll();
+</script>
+</body>
+</html>

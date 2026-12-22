@@ -1,0 +1,32 @@
+# Glossary
+
+- **ALU (Arithmetic Logic Unit):** Combinational circuit inside a CPU executing integer arithmetic and bitwise logic operations.
+- **AMAT (Average Memory Access Time):** $\text{HitTime} + \text{MissRate} \times \text{MissPenalty}$, extended recursively across cache levels.
+- **ASID / PCID:** Address Space Identifier (ARM) / Process-Context Identifier (x86-64) tagging TLB entries to avoid full flushes on context switches.
+- **ASLR (Address Space Layout Randomization):** OS defense randomizing virtual base addresses of stack, heap, executable, and shared libraries.
+- **BF16 (Bfloat16):** 16-bit floating-point format retaining FP32's 8-bit exponent with a 7-bit fraction for deep learning training and inference.
+- **Chiplet:** Modular silicon die co-packaged with other dies via 2.5D/3D interconnects to bypass lithography reticle limits and improve yield.
+- **CPI (Cycles Per Instruction):** Average number of clock cycles required to execute one machine instruction.
+- **CXL (Compute Express Link):** Cache-coherent interconnect layered atop PCIe physical channels for memory expansion, pooling, and accelerators.
+- **Dennard Scaling:** Historical trend (ended ~2005) where shrinking transistor dimensions kept power density constant, enabling steady frequency growth.
+- **DRAM / SRAM:** Dynamic RAM (1T1C, requires refresh, high density) vs. Static RAM (6T, fast, no refresh, used in caches).
+- **Endianness:** Byte ordering for multi-byte values in memory (big-endian: MSB at lowest address; little-endian: LSB at lowest address).
+- **FLIT (Flow Control Unit):** Fixed-size 256-byte transfer frame used in PCIe 6.0 and 7.0 with lightweight forward error correction.
+- **GOT / PLT:** Global Offset Table and Procedure Linkage Table enabling dynamic symbol resolution in position-independent shared libraries.
+- **Hamming Code:** Linear error-correcting code inserting parity bits at power-of-two positions to localize and flip single-bit errors via syndrome decoding.
+- **HBM3E / HBM4:** High-Bandwidth Memory using 3D-stacked DRAM dies connected with Through-Silicon Vias adjacent to compute chiplets.
+- **ILC (Instruction Location Counter):** Assembler counter tracking the byte or word address assigned to each statement during Pass 1.
+- **ISA (Instruction Set Architecture):** Formal contract between software and hardware specifying opcodes, registers, data types, and exceptions.
+- **K-Map (Karnaugh Map):** Gray-code grid minimizing 2–4 variable Boolean truth tables into minimal sum-of-products logic.
+- **LC-3:** Educational 16-bit load-store ISA featuring registers `R0`–`R7`, condition codes `N/Z/P`, and memory-mapped I/O.
+- **MESI:** Four-state snooping cache coherence protocol (`Modified`, `Exclusive`, `Shared`, `Invalid`).
+- **Mic-1:** Classic microprogrammed reference datapath executing stack-based IJVM instructions from a 36-bit control store.
+- **MMU (Memory Management Unit):** Hardware translating virtual addresses to physical addresses and enforcing page protection bits.
+- **NUMA (Non-Uniform Memory Access):** Shared-memory multiprocessor topology where local DRAM access latency is lower than remote socket DRAM latency.
+- **PAM4:** Four-level Pulse Amplitude Modulation carrying 2 bits per symbol, adopted in PCIe 6.0 (64 GT/s) and 7.0 (128 GT/s).
+- **PIC / PIE:** Position-Independent Code / Executable using PC-relative addressing so code runs at arbitrary virtual base addresses.
+- **Roofline Model:** Visual performance bound plotting $\min(\text{Peak Compute}, \text{Arithmetic Intensity} \times \text{Memory Bandwidth})$.
+- **RVA23:** Ratified 64-bit RISC-V application processor profile mandating Vector (`V`), Hypervisor (`H`), and vector cryptography extensions.
+- **TLB (Translation Lookaside Buffer):** Fast associative cache mapping Virtual Page Numbers (VPN) directly to Physical Page Numbers (PPN).
+- **Transient Execution:** Speculative instruction execution later squashed due to misprediction or fault, yet observable via microarchitectural side channels.
+- **UCIe 3.0:** Universal Chiplet Interconnect Express 3.0 (August 2025), an open die-to-die specification scaling up to 48 and 64 GT/s.
