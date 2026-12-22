@@ -1,0 +1,592 @@
+{
+  "schema_version": "1.0",
+  "id": "computer-architecture-iso-mechanica",
+  "figure": "FIG. 01 · ISO-MECHANICA",
+  "title": {
+    "en": "Computer Architecture: Pipeline, Cache, ECC & HBM3E Machine",
+    "zh": "計算機架構：管線、快取、ECC 與 HBM3E 立體機械系統"
+  },
+  "subtitle": {
+    "en": "Interactive isometric hardware engine connecting LC-3 Fetch, 5-Stage ALU, L1D/TLB Hopper, Hamming (12,8) ECC Ring, HBM3E Stack, and Hazard Stall Chute",
+    "zh": "互動式等角硬體機構：串聯 LC-3 取指、五階管線 ALU、L1D/TLB 快取槽、Hamming (12,8) ECC 校驗環、HBM3E 記憶體堆疊與危害溢流槽"
+  },
+  "stage": {
+    "width": 960,
+    "height": 540,
+    "origin_x": 480,
+    "origin_y": 278,
+    "scale": 19
+  },
+  "initial_state": {
+    "cache_lines": 4,
+    "hbm_blocks": 5,
+    "retired": 0,
+    "stalls": 0,
+    "ecc_fixes": 0
+  },
+  "metrics": [
+    {
+      "key": "cache_lines",
+      "label": {
+        "en": "L1D/TLB Lines",
+        "zh": "L1D/TLB 快取列"
+      },
+      "unit": "/6"
+    },
+    {
+      "key": "hbm_blocks",
+      "label": {
+        "en": "HBM3E Pages",
+        "zh": "HBM3E 頁面"
+      },
+      "unit": "/6"
+    },
+    {
+      "key": "retired",
+      "label": {
+        "en": "Retired Ops",
+        "zh": "已提交指令"
+      },
+      "unit": ""
+    },
+    {
+      "key": "stalls",
+      "label": {
+        "en": "Stalls/Misses",
+        "zh": "停頓/未命中"
+      },
+      "unit": ""
+    },
+    {
+      "key": "ecc_fixes",
+      "label": {
+        "en": "ECC Corrected",
+        "zh": "ECC 修正次數"
+      },
+      "unit": ""
+    }
+  ],
+  "custom_parts": {
+    "cpu_fin_die": {
+      "icon": "⚙",
+      "primitives": [
+        {
+          "type": "prism",
+          "u": 0.0,
+          "v": 0.0,
+          "k": 0.0,
+          "du": 1.0,
+          "dv": 1.0,
+          "dk": 0.22,
+          "palette": "slate"
+        },
+        {
+          "type": "fin_array",
+          "u": 0.08,
+          "v": 0.08,
+          "k": 0.24,
+          "du": 0.84,
+          "dv": 0.84,
+          "dk": 0.56,
+          "palette": "cobalt",
+          "count": 5
+        },
+        {
+          "type": "dial",
+          "u": 0.26,
+          "v": 0.26,
+          "k": 0.82,
+          "du": 0.48,
+          "dv": 0.48,
+          "dk": 0.12,
+          "palette": "amber",
+          "state_key": "retired",
+          "max": 12
+        },
+        {
+          "type": "beacon",
+          "u": 0.72,
+          "v": 0.12,
+          "k": 0.86,
+          "du": 0.2,
+          "dv": 0.2,
+          "dk": 0.1,
+          "color": "#22c55e"
+        }
+      ]
+    },
+    "ecc_ring_shield": {
+      "icon": "🛡",
+      "primitives": [
+        {
+          "type": "prism",
+          "u": 0.0,
+          "v": 0.0,
+          "k": 0.0,
+          "du": 1.0,
+          "dv": 1.0,
+          "dk": 0.2,
+          "palette": "slate"
+        },
+        {
+          "type": "ring",
+          "u": 0.1,
+          "v": 0.1,
+          "k": 0.24,
+          "du": 0.8,
+          "dv": 0.8,
+          "dk": 0.45,
+          "palette": "violet"
+        },
+        {
+          "type": "bar_meter",
+          "u": 0.22,
+          "v": 0.22,
+          "k": 0.28,
+          "du": 0.56,
+          "dv": 0.56,
+          "dk": 0.56,
+          "palette": "emerald",
+          "state_key": "ecc_fixes",
+          "max": 6
+        },
+        {
+          "type": "beacon",
+          "u": 0.36,
+          "v": 0.36,
+          "k": 0.9,
+          "du": 0.28,
+          "dv": 0.28,
+          "dk": 0.08,
+          "color": "#a78bfa"
+        }
+      ]
+    },
+    "hbm_platter_stack": {
+      "icon": "🗄",
+      "primitives": [
+        {
+          "type": "prism",
+          "u": 0.0,
+          "v": 0.0,
+          "k": 0.0,
+          "du": 1.0,
+          "dv": 1.0,
+          "dk": 0.2,
+          "palette": "copper"
+        },
+        {
+          "type": "disc_stack",
+          "u": 0.08,
+          "v": 0.08,
+          "k": 0.24,
+          "du": 0.84,
+          "dv": 0.84,
+          "dk": 0.66,
+          "palette": "teal",
+          "state_key": "hbm_blocks",
+          "max": 6
+        },
+        {
+          "type": "beacon",
+          "u": 0.36,
+          "v": 0.36,
+          "k": 0.92,
+          "du": 0.28,
+          "dv": 0.28,
+          "dk": 0.08,
+          "color": "#2dd4bf"
+        }
+      ]
+    }
+  },
+  "parts": [
+    {
+      "id": "fetch_unit",
+      "kind": "valve",
+      "x": -9.0,
+      "y": 0.2,
+      "z": 0.0,
+      "w": 2.0,
+      "d": 2.0,
+      "h": 2.0,
+      "palette": "cobalt",
+      "label": {
+        "en": "Fetch / LC-3 Decoder",
+        "zh": "取指與 LC-3 解碼閥"
+      },
+      "role": {
+        "en": "Advances PC, latches IR, decodes 16-bit LC-3 or RISC-V RVA23 instructions, and dispatches operands down the pipeline.",
+        "zh": "推進 PC、鎖存 IR，解碼 LC-3 或 RISC-V RVA23 指令並送入執行管線。"
+      }
+    },
+    {
+      "id": "alu_core",
+      "kind": "cpu_fin_die",
+      "x": -3.6,
+      "y": -4.6,
+      "z": 0.0,
+      "w": 2.6,
+      "d": 2.4,
+      "h": 2.8,
+      "palette": "cobalt",
+      "label": {
+        "en": "5-Stage ALU Core",
+        "zh": "五階管線 ALU 核心"
+      },
+      "role": {
+        "en": "Finned silicon die executing arithmetic, forwarding paths, and branch resolution; top dial tracks retired instructions.",
+        "zh": "鰭片式晶片核心執行算術運算、前遞路徑與分支解析，頂部錶盤顯示已提交指令數。"
+      }
+    },
+    {
+      "id": "cache_tlb",
+      "kind": "hopper",
+      "x": -0.8,
+      "y": 0.6,
+      "z": 0.0,
+      "w": 2.8,
+      "d": 2.8,
+      "h": 3.0,
+      "palette": "brass",
+      "label": {
+        "en": "L1D Cache & TLB",
+        "zh": "L1D 快取與 TLB 槽"
+      },
+      "role": {
+        "en": "Sight-glass buffer holding hot cache lines and virtual-to-physical TLB translations (max 6 active lines).",
+        "zh": "玻璃視窗緩衝槽，存放熱點快取列與虛擬至實體 TLB 映射（上限 6 列）。"
+      },
+      "fill_state_key": "cache_lines",
+      "fill_max": 6
+    },
+    {
+      "id": "ecc_guard",
+      "kind": "ecc_ring_shield",
+      "x": 2.2,
+      "y": 5.2,
+      "z": 0.0,
+      "w": 2.2,
+      "d": 2.2,
+      "h": 2.4,
+      "palette": "violet",
+      "label": {
+        "en": "Hamming (12,8) ECC",
+        "zh": "Hamming (12,8) ECC 環"
+      },
+      "role": {
+        "en": "Parity syndrome ring checking 12-bit codewords and correcting single-bit memory flips automatically.",
+        "zh": "同位元檢查症候群環，自動偵測並修正記憶體單一位元翻轉錯誤。"
+      }
+    },
+    {
+      "id": "hbm_stack",
+      "kind": "hbm_platter_stack",
+      "x": 7.6,
+      "y": -0.4,
+      "z": 0.0,
+      "w": 2.6,
+      "d": 2.4,
+      "h": 2.8,
+      "palette": "teal",
+      "label": {
+        "en": "HBM3E Chiplet Stack",
+        "zh": "HBM3E 記憶體堆疊"
+      },
+      "role": {
+        "en": "High-bandwidth stacked DRAM dies on a copper/silicon interposer refilling L1D cache misses via NV-HBI/UCIe 3.0.",
+        "zh": "位於矽中介層上的高頻寬 DRAM 堆疊，透過 NV-HBI/UCIe 3.0 介面回填快取未命中。"
+      }
+    },
+    {
+      "id": "commit_gate",
+      "kind": "gate",
+      "x": 2.8,
+      "y": -6.2,
+      "z": 0.0,
+      "w": 2.1,
+      "d": 2.0,
+      "h": 2.1,
+      "palette": "emerald",
+      "label": {
+        "en": "Retire / Commit Gate",
+        "zh": "指令提交閘門"
+      },
+      "role": {
+        "en": "In-order writeback portal retiring completed instructions cleanly after cache/TLB hits pass verification.",
+        "zh": "依序寫回閘門，於快取與 TLB 驗證通過後安全提交已完成指令。"
+      }
+    },
+    {
+      "id": "hazard_chute",
+      "kind": "chute",
+      "x": -5.8,
+      "y": 5.6,
+      "z": 0.0,
+      "w": 2.1,
+      "d": 2.0,
+      "h": 1.6,
+      "palette": "coral",
+      "label": {
+        "en": "Hazard / Miss Chute",
+        "zh": "危害停頓溢流槽"
+      },
+      "role": {
+        "en": "Captures pipeline bubbles caused by load-use stalls, branch mispredictions, or empty cache/TLB misses.",
+        "zh": "攔截因 load-use 停頓、分支預測失敗或快取/TLB 未命中而產生的管線氣泡。"
+      }
+    }
+  ],
+  "conduits": [
+    {
+      "id": "fetch_to_alu",
+      "from_part": "fetch_unit",
+      "to_part": "alu_core",
+      "color": "#60a5fa",
+      "label": {
+        "en": "IR Decode Bus",
+        "zh": "解碼匯流排"
+      }
+    },
+    {
+      "id": "alu_to_cache",
+      "from_part": "alu_core",
+      "to_part": "cache_tlb",
+      "color": "#f59e0b",
+      "label": {
+        "en": "VA / Mem Req",
+        "zh": "虛擬位址請求"
+      }
+    },
+    {
+      "id": "cache_to_commit",
+      "from_part": "cache_tlb",
+      "to_part": "commit_gate",
+      "color": "#34d399",
+      "label": {
+        "en": "Hit -> Retire",
+        "zh": "命中提交"
+      }
+    },
+    {
+      "id": "cache_to_hazard",
+      "from_part": "cache_tlb",
+      "to_part": "hazard_chute",
+      "color": "#fb7185",
+      "label": {
+        "en": "Miss / Stall",
+        "zh": "未命中停頓"
+      }
+    },
+    {
+      "id": "hbm_to_ecc",
+      "from_part": "hbm_stack",
+      "to_part": "ecc_guard",
+      "color": "#a78bfa",
+      "label": {
+        "en": "ECC Check",
+        "zh": "ECC 校驗"
+      }
+    },
+    {
+      "id": "ecc_to_cache",
+      "from_part": "ecc_guard",
+      "to_part": "cache_tlb",
+      "color": "#2dd4bf",
+      "label": {
+        "en": "Clean Refill",
+        "zh": "修正回填"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "exec_op",
+      "label": {
+        "en": "Execute Instruction",
+        "zh": "執行指令"
+      },
+      "style": "primary",
+      "effect": {
+        "type": "consume_or_reject",
+        "state_key": "cache_lines",
+        "cost": 1,
+        "on_ok": "retired",
+        "on_fail": "stalls",
+        "conduit_ok": "cache_to_commit",
+        "conduit_fail": "cache_to_hazard"
+      }
+    },
+    {
+      "id": "refill_from_hbm",
+      "label": {
+        "en": "Refill L1 from HBM",
+        "zh": "從 HBM 回填 L1"
+      },
+      "style": "warn",
+      "effect": {
+        "type": "transfer",
+        "from_key": "hbm_blocks",
+        "to_key": "cache_lines",
+        "amount": 1,
+        "to_max": 6,
+        "conduit_ok": "ecc_to_cache",
+        "conduit_fail": "cache_to_hazard"
+      }
+    },
+    {
+      "id": "ecc_flip_fix",
+      "label": {
+        "en": "Inject & Fix ECC Bit",
+        "zh": "注入並修正 ECC 錯誤"
+      },
+      "style": "",
+      "effect": {
+        "type": "increment_clamped",
+        "state_key": "ecc_fixes",
+        "delta": 1,
+        "max": 6,
+        "conduit": "hbm_to_ecc"
+      }
+    },
+    {
+      "id": "load_hbm",
+      "label": {
+        "en": "Page In HBM +1",
+        "zh": "HBM 換入頁面 +1"
+      },
+      "style": "",
+      "effect": {
+        "type": "increment_clamped",
+        "state_key": "hbm_blocks",
+        "delta": 1,
+        "max": 6,
+        "conduit": "hbm_to_ecc"
+      }
+    },
+    {
+      "id": "flush_l1",
+      "label": {
+        "en": "Flush L1D/TLB",
+        "zh": "清空快取/TLB"
+      },
+      "style": "danger",
+      "effect": {
+        "type": "set_state",
+        "values": {
+          "cache_lines": 0
+        },
+        "conduit": "cache_to_hazard"
+      }
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "pipeline_burst",
+      "label": {
+        "en": "Burst Exec -> Cache Miss",
+        "zh": "突發執行 → 快取未命中"
+      },
+      "actions": [
+        "exec_op",
+        "exec_op",
+        "exec_op",
+        "exec_op",
+        "exec_op"
+      ]
+    },
+    {
+      "id": "ecc_refill_cycle",
+      "label": {
+        "en": "ECC Check & HBM Refill",
+        "zh": "ECC 校驗與 HBM 回填"
+      },
+      "actions": [
+        "ecc_flip_fix",
+        "refill_from_hbm",
+        "refill_from_hbm",
+        "exec_op"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "title": {
+        "en": "1. Fetch & Decode Instruction",
+        "zh": "1. 取指與指令解碼"
+      },
+      "caption": {
+        "en": "The LC-3 / RISC-V fetch valve advances PC, latches the 16-bit/32-bit word into IR, and sends operands to the finned ALU core.",
+        "zh": "取指閥推進 PC 並鎖存指令至 IR，將運算元送往五階管線 ALU 核心。"
+      },
+      "highlight_parts": [
+        "fetch_unit",
+        "alu_core"
+      ],
+      "action": "exec_op"
+    },
+    {
+      "title": {
+        "en": "2. L1D Cache & TLB Lookup",
+        "zh": "2. L1D 快取與 TLB 查詢"
+      },
+      "caption": {
+        "en": "Each memory instruction checks the brass L1D/TLB sight-glass hopper; hits move cleanly toward the emerald Retire Gate.",
+        "zh": "記憶體指令查詢黃銅快取/TLB 槽；命中時順利進入提交閘門。"
+      },
+      "highlight_parts": [
+        "alu_core",
+        "cache_tlb",
+        "commit_gate"
+      ],
+      "action": "exec_op"
+    },
+    {
+      "title": {
+        "en": "3. ECC Protection on HBM Refill",
+        "zh": "3. HBM 回填與 ECC 錯誤修正"
+      },
+      "caption": {
+        "en": "When a bit flips in DRAM, the violet Hamming (12,8) ECC ring detects the syndrome and repairs the codeword before refilling L1D.",
+        "zh": "當記憶體位元翻轉時，Hamming (12,8) ECC 環透過症候群偵測並修正錯誤，再回填 L1D 快取。"
+      },
+      "highlight_parts": [
+        "hbm_stack",
+        "ecc_guard",
+        "cache_tlb"
+      ],
+      "action": "ecc_flip_fix"
+    },
+    {
+      "title": {
+        "en": "4. Transfer Clean Page from HBM3E",
+        "zh": "4. 從 HBM3E 傳輸頁面至快取"
+      },
+      "caption": {
+        "en": "Conserved page transfer moves one block from the stacked HBM3E interposer dies through the ECC guard back into L1D.",
+        "zh": "從 HBM3E 堆疊移出一個資料區塊，經 ECC 檢查後回填至 L1D 快取。"
+      },
+      "highlight_parts": [
+        "hbm_stack",
+        "ecc_guard",
+        "cache_tlb"
+      ],
+      "action": "refill_from_hbm"
+    },
+    {
+      "title": {
+        "en": "5. Cache Flush -> Stall Chute",
+        "zh": "5. 快取清空與管線停頓"
+      },
+      "caption": {
+        "en": "When the L1D/TLB hopper empties during a flush or context switch, subsequent instructions divert down the coral hazard chute.",
+        "zh": "快取因上下文切換清空後，後續指令將被導向珊瑚紅危害溢流槽產生停頓。"
+      },
+      "highlight_parts": [
+        "cache_tlb",
+        "hazard_chute"
+      ],
+      "action": "flush_l1"
+    }
+  ]
+}
